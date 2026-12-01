@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff3f2">
+  <meta name="referrer" content="no-referrer">
+  <title>Снежный покров · Белгидромет</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --ink: #172f32;
+      --muted: #4b6367;
+      --accent: #096769;
+      --border: #ccd9d8;
+      --panel: #fff;
+      background: #eff3f2;
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box }
+    body { margin: 0 }
+    [hidden] { display: none !important }
+    button, select, input { font: inherit }
+    a { color: var(--accent); text-underline-offset: .21em }
+    :focus-visible { outline: 3px solid #177b9a; outline-offset: 3px }
+    .viewer {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 12px 16px; width: min(940px, 100%); margin: 0 auto; padding: 16px 22px 12px;
+    }
+    header, .identity, .date-bar, .playback, footer, .step-controls {
+      display: flex; align-items: center;
+    }
+    header, .date-bar, footer { justify-content: space-between; gap: 12px }
+    header { grid-area: 1 / 1 }
+    .identity { gap: 10px }
+    .brand { width: 43px; height: 43px }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 29px); line-height: 1.15; letter-spacing: -.035em }
+    .source, .date-note, footer, .range-ends, .speed, .scan-detail, .original { font-size: 14px }
+    .source { color: var(--muted); margin: 3px 0 0 }
+    .source a { color: inherit }
+    .panel {
+      grid-area: 2 / 1 / 3 / -1;
+      overflow: hidden; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: 0 3px 13px rgb(26 55 58 / .045);
+    }
+    .date-bar { min-height: 48px; padding: 8px 18px }
+    .date-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px }
+    .selected-day { font-size: 20px; font-weight: 650; letter-spacing: -.025em }
+    .date-note { color: #825223 }
+    .original { white-space: nowrap }
+    .stage {
+      display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 8px;
+      height: clamp(370px, calc(100vh - 275px), 724px);
+      height: clamp(370px, calc(100svh - 275px), 724px);
+      background: #e6edec; border-block: 1px solid var(--border);
+    }
+    .stage img {
+      display: block; min-height: 0; min-width: 0;
+      width: 100%; height: 100%; object-fit: contain;
+    }
+    .stage-message { width: min(320px, 90%); text-align: center }
+    .stage-message strong { display: block; font-size: 19px }
+    .scan-detail { display: block; margin-top: 6px; color: var(--muted) }
+    progress { width: min(230px, 95%); height: 7px; accent-color: var(--accent) }
+    .timeline { padding: 10px 18px 13px }
+    .scrubber { width: 100%; height: 26px; display: block; margin: 0; accent-color: var(--accent); cursor: pointer }
+    .scrubber:disabled { cursor: default }
+    .range-ends { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+    .playback { margin-top: 12px; gap: 10px; flex-wrap: wrap }
+    button, select {
+      min-height: 37px; border: 1px solid #b9cccb; border-radius: 7px;
+      padding: 5px 12px; color: var(--ink); background: white; cursor: pointer;
+    }
+    button:hover:enabled, select:hover:enabled { background: #edf5f3 }
+    button:disabled, select:disabled { opacity: .48; cursor: default }
+    .play {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-width: 123px; color: white; border-color: var(--accent); background: var(--accent);
+    }
+    .play:hover:enabled { background: #075657 }
+    .play-symbol { width: 0; height: 0; border: 6px solid transparent; border-right: 0; border-left: 9px solid currentColor }
+    .play[aria-pressed="true"] .play-symbol { width: 9px; height: 12px; border: 0; border-inline: 3px solid currentColor }
+    .step-controls { gap: 5px }
+    .speed { position: relative; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--muted) }
+    .speed select { appearance: none; padding-right: 28px }
+    .speed::after {
+      content: ""; pointer-events: none; position: absolute; right: 12px; top: calc(50% - 5px);
+      width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+    footer { grid-area: 1 / 2; justify-self: end; color: var(--muted) }
+    footer button { padding: 3px 8px; min-height: 30px; background: transparent; font-size: 14px }
+    @media (max-width: 760px) {
+      .viewer { display: block }
+      header { margin-bottom: 10px }
+      footer { padding: 10px 1px 0 }
+      .date-bar {
+        display: grid; grid-template: "day original" auto "note note" minmax(1.4rem, auto) / minmax(0, 1fr) auto;
+        align-items: center; row-gap: 0;
+      }
+      .date-line { display: contents }
+      .selected-day { grid-area: day }
+      .original { grid-area: original }
+      .date-note { grid-area: note }
+    }
+    @media (max-width: 640px) {
+      .viewer { padding: 10px 8px }
+      header { margin: 0 3px 10px }
+      .stage { height: auto; aspect-ratio: 654 / 700; padding: 1px }
+      .date-bar { padding: 6px 12px; column-gap: 8px }
+      .timeline { padding: 7px 12px 12px }
+      .playback { gap: 8px }
+      .play { min-width: 0 }
+      .speed { margin-left: 0 }
+    }
+    @media (max-width: 430px) {
+      .playback { justify-content: space-between }
+      .speed { width: 100%; justify-content: space-between }
+      .speed select { min-width: 75px }
+    }
+  </style>
+</head>
+<body>
+  <main class="viewer">
+    <header>
+      <div class="identity">
+        <img id="brand" class="brand" width="43" height="43" alt="">
+        <div>
+          <h1>Снежный покров</h1>
+          <p class="source"><a href="https://pogoda.by/observation/flmaps/" target="_blank" rel="noopener noreferrer">Белгидромет</a> · 09:00 по Минску</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel" aria-label="Ежедневные карты снежного покрова">
+      <div class="date-bar">
+        <div class="date-line">
+          <time id="date" class="selected-day"></time>
+          <span id="date-note" class="date-note" hidden></span>
+        </div>
+        <a id="original" class="original" aria-label="Открыть оригинал карты" target="_blank" rel="noopener noreferrer" hidden>Оригинал</a>
+      </div>
+      <div class="stage">
+        <img id="map" width="654" height="700" alt="" hidden>
+        <div id="message" class="stage-message">
+          <strong id="message-title">Загрузка карт</strong>
+          <span id="message-detail" class="scan-detail"></span>
+          <progress id="progress" aria-label="Проверено дней" value="0" max="1"></progress>
+        </div>
+      </div>
+      <div class="timeline">
+        <input id="slider" class="scrubber" type="range" min="0" max="0" value="0" step="1" disabled
+               aria-label="Дата просмотра" aria-describedby="date-note">
+        <div class="range-ends"><time id="first"></time><time id="last"></time></div>
+        <div class="playback">
+          <button id="play" class="play" type="button" aria-pressed="false" disabled>
+            <span class="play-symbol" aria-hidden="true"></span><span id="play-label">Анимация</span>
+          </button>
+          <div class="step-controls">
+            <button type="button" id="prev" aria-label="На один день раньше" disabled>Раньше</button>
+            <button type="button" id="next" aria-label="На один день позже" disabled>Позже</button>
+          </div>
+          <label class="speed">Время на день
+            <select id="interval" disabled>
+              <option value="250">0,25 с</option>
+              <option value="500">0,5 с</option>
+              <option value="1000" selected>1 с</option>
+              <option value="2000">2 с</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <span id="status" role="status">Идёт проверка архива</span>
+      <button id="refresh" type="button" disabled>Обновить</button>
+    </footer>
+    <noscript>Для просмотра карт включите JavaScript в браузере.</noscript>
+  </main>
+
+  <script>
+    'use strict';
+    const DAY_MS = 86400000;
+    const PARALLEL_REQUESTS = 3;
+    const MAP_ROOT = 'https://pogoda.by/files/maps/static/fact/SNOW_UKR_';
+    const fullDate = new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+    });
+    const shortDate = new Intl.DateTimeFormat('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'
+    });
+    const minskDate = new Intl.DateTimeFormat('en-GB', {
+      year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Minsk'
+    });
+    const byId = id => document.getElementById(id);
+    const slider = byId('slider');
+    const map = byId('map');
+    const note = byId('date-note');
+    const original = byId('original');
+    const play = byId('play');
+    const interval = byId('interval');
+    const progress = byId('progress');
+    const statusLine = byId('status');
+    byId('brand').src = document.querySelector('link[rel="icon"]').href;
+
+    // Use UTC midnights as calendar-day keys, independent of the viewer's time zone.
+    function todayInMinsk() {
+      const parts = Object.fromEntries(minskDate.formatToParts(new Date()).map(p => [p.type, p.value]));
+      return Date.UTC(+parts.year, +parts.month - 1, +parts.day);
+    }
+
+    const today = todayInMinsk();
+    const calendarDay = new Date(today);
+    const year = calendarDay.getUTCFullYear();
+    // January through April belong to the season that started the previous November.
+    const seasonYear = calendarDay.getUTCMonth() < 4 ? year - 1 : year;
+    const seasonStart = Date.UTC(seasonYear, 10, 15);
+    const dayCount = Math.max(0, (today - seasonStart) / DAY_MS + 1);
+    const days = Array.from({ length: dayCount }, (_, i) => {
+      const time = seasonStart + i * DAY_MS;
+      const iso = new Date(time).toISOString().slice(0, 10);
+      return {
+        time, iso, url: MAP_ROOT + iso.replaceAll('-', '') + '00_06.png',
+        state: 'pending', imageURL: '', previous: null
+      };
+    });
+    const lastIndex = days.length - 1;
+    let first = 0;
+    let selected = lastIndex;
+    let loading = false;
+    let timer = null;
+
+    async function loadMap(day) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      let objectURL = '';
+      try {
+        const response = await fetch(day.url, {
+          cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+          signal: controller.signal
+        });
+        const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+        // The archive also serves a regular HTML page with status 200 for absent PNGs.
+        if (response.status === 404 || response.status === 410 || (response.ok && mime === 'text/html')) {
+          day.state = 'missing';
+          return;
+        }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const blob = await response.blob();
+        const signature = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+        const png = [137, 80, 78, 71, 13, 10, 26, 10];
+        if (!png.every((byte, i) => signature[i] === byte)) throw new Error('Invalid PNG');
+        objectURL = URL.createObjectURL(blob);
+        const probe = new Image();
+        probe.src = objectURL;
+        await probe.decode();
+        day.imageURL = objectURL;
+        day.state = 'ready';
+      } catch {
+        if (objectURL) URL.revokeObjectURL(objectURL);
+        day.state = 'error';
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function setDate(element, day, formatter) {
+      element.dateTime = day.iso;
+      element.textContent = formatter.format(day.time);
+    }
+
+    function setControls() {
+      const hasRange = !loading && first < lastIndex && days[selected].previous !== null;
+      slider.disabled = play.disabled = interval.disabled = !hasRange;
+      byId('prev').disabled = !hasRange || selected === first;
+      byId('next').disabled = !hasRange || selected === lastIndex;
+    }
+
+    function showDay(index) {
+      selected = index;
+      const day = days[index];
+      const frame = days[day.previous];
+      slider.value = String(index);
+      setDate(byId('date'), day, fullDate);
+      const explanation = frame === day ? '' : 'Показана карта за ' + fullDate.format(frame.time);
+      const reason = day.state === 'error' ? 'Не удалось загрузить карту за выбранный день.' : '';
+      note.textContent = explanation;
+      note.title = reason;
+      note.hidden = !explanation;
+      slider.setAttribute('aria-valuetext', [fullDate.format(day.time), explanation, reason].filter(Boolean).join('. '));
+      map.alt = 'Снежный покров. Карта Белгидромета за ' + fullDate.format(frame.time);
+      if (map.getAttribute('src') !== frame.imageURL) map.src = frame.imageURL;
+      original.href = frame.url;
+      original.hidden = map.hidden = false;
+      byId('message').hidden = true;
+      setControls();
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      play.setAttribute('aria-pressed', 'false');
+      byId('play-label').textContent = 'Анимация';
+    }
+
+    function advance() {
+      showDay(selected === lastIndex ? first : selected + 1);
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(advance, Number(interval.value));
+    }
+
+    function togglePlayback() {
+      if (play.disabled) return;
+      if (timer !== null) { pause(); return; }
+      if (selected === lastIndex) showDay(first);
+      play.setAttribute('aria-pressed', 'true');
+      byId('play-label').textContent = 'Пауза';
+      startTimer();
+    }
+
+    function step(amount) {
+      pause();
+      showDay(Math.max(first, Math.min(lastIndex, selected + amount)));
+    }
+
+    async function scan() {
+      if (loading) return;
+      if (todayInMinsk() !== today) { location.reload(); return; }
+      if (!days.length) {
+        document.querySelector('.date-bar').hidden = true;
+        document.querySelector('.timeline').hidden = true;
+        progress.hidden = true;
+        byId('message-title').textContent = 'Межсезонье';
+        byId('message-detail').textContent = 'Следующий сезон начнётся ' + fullDate.format(seasonStart);
+        statusLine.textContent = 'Сезон карт — с 15 ноября по 30 апреля';
+        byId('refresh').disabled = false;
+        return;
+      }
+      loading = true;
+      pause();
+      setControls();
+      byId('refresh').disabled = true;
+      note.hidden = original.hidden = map.hidden = true;
+      byId('message').hidden = progress.hidden = false;
+      byId('message-title').textContent = 'Загрузка карт';
+      statusLine.textContent = 'Идёт проверка архива';
+      slider.max = String(lastIndex);
+      slider.value = String(selected);
+      setDate(byId('date'), days[selected], fullDate);
+      setDate(byId('first'), days[0], shortDate);
+      setDate(byId('last'), days[lastIndex], shortDate);
+      // Take recent days first; a gap never stops the search for older maps.
+      const pending = days.filter(day => day.state !== 'ready').reverse();
+      let checked = days.length - pending.length;
+      let cursor = 0;
+      function updateProgress() {
+        progress.max = days.length;
+        progress.value = checked;
+        byId('message-detail').textContent = 'Проверено дней — ' + checked + ' из ' + days.length;
+      }
+      updateProgress();
+      async function worker() {
+        while (cursor < pending.length) {
+          const day = pending[cursor++];
+          if (navigator.onLine) await loadMap(day);
+          else day.state = 'error';
+          checked++;
+          updateProgress();
+        }
+      }
+      await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, worker));
+
+      // Each position points to the nearest successfully loaded map on or before that date.
+      let previous = null;
+      let found = 0;
+      let errors = 0;
+      days.forEach((day, i) => {
+        if (day.state === 'ready') {
+          if (found === 0) first = i;
+          previous = i;
+          found++;
+        } else if (day.state === 'error') {
+          errors++;
+        }
+        day.previous = previous;
+      });
+      loading = false;
+      byId('refresh').disabled = false;
+      progress.hidden = true;
+      const counts = 'Карт за период — ' + found + ' из ' + days.length;
+      statusLine.textContent = counts + (errors ? ' · Ошибок загрузки — ' + errors : '');
+      if (found === 0) {
+        byId('message-title').textContent = errors ? 'Не удалось загрузить карты' : 'Карт за этот период пока нет';
+        byId('message-detail').textContent = errors ? 'Можно проверить соединение и нажать «Обновить».' : 'Можно повторить проверку позже.';
+        setControls();
+        return;
+      }
+      slider.min = String(first);
+      setDate(byId('first'), days[first], shortDate);
+      showDay(Math.max(first, selected));
+    }
+
+    slider.addEventListener('pointerdown', pause);
+    slider.addEventListener('input', () => { pause(); showDay(Number(slider.value)); });
+    byId('prev').addEventListener('click', () => step(-1));
+    byId('next').addEventListener('click', () => step(1));
+    play.addEventListener('click', togglePlayback);
+    interval.addEventListener('change', () => { if (timer !== null) startTimer(); });
+    byId('refresh').addEventListener('click', scan);
+    document.addEventListener('keydown', event => {
+      if (play.disabled || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target.closest('select, a')) return;
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && event.target !== slider) {
+        event.preventDefault();
+        step(event.key === 'ArrowLeft' ? -1 : 1);
+      } else if (event.code === 'Space' && !event.target.closest('button')) {
+        event.preventDefault();
+        if (!event.repeat) togglePlayback();
+      }
+    });
+    scan();
+  </script>
+</body>
+</html>
