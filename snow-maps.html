@@ -90,8 +90,9 @@
       width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
       transform: rotate(45deg);
     }
-    footer { grid-area: 1 / 2; justify-self: end; color: var(--muted) }
-    footer button { padding: 3px 8px; min-height: 30px; background: transparent; font-size: 14px }
+    footer { grid-area: 1 / 2; justify-self: end; flex-wrap: wrap; color: var(--muted) }
+    .archive-actions { display: flex; gap: 6px }
+    footer button { padding: 3px 8px; min-height: 30px; background: transparent; font-size: 14px; white-space: nowrap }
     @media (max-width: 760px) {
       .viewer { display: block }
       header { margin-bottom: 10px }
@@ -175,7 +176,10 @@
     </section>
     <footer>
       <span id="status" role="status">Идёт проверка архива</span>
-      <button id="refresh" type="button" disabled>Обновить</button>
+      <div class="archive-actions">
+        <button id="load-all" type="button" title="Загрузить карты с 15 ноября" disabled>Загрузить все</button>
+        <button id="refresh" type="button" disabled>Обновить</button>
+      </div>
     </footer>
     <noscript>Для просмотра карт включите JavaScript в браузере.</noscript>
   </main>
@@ -183,6 +187,7 @@
   <script>
     'use strict';
     const DAY_MS = 86400000;
+    const DEFAULT_DAYS_BACK = 15;
     const PARALLEL_REQUESTS = 3;
     const MAP_ROOT = 'https://pogoda.by/files/maps/static/fact/SNOW_UKR_';
     const fullDate = new Intl.DateTimeFormat('ru-RU', {
@@ -203,6 +208,7 @@
     const interval = byId('interval');
     const progress = byId('progress');
     const statusLine = byId('status');
+    const loadAll = byId('load-all');
     byId('brand').src = document.querySelector('link[rel="icon"]').href;
 
     // Use UTC midnights as calendar-day keys, independent of the viewer's time zone.
@@ -211,26 +217,45 @@
       return Date.UTC(+parts.year, +parts.month - 1, +parts.day);
     }
 
-    const today = todayInMinsk();
-    const calendarDay = new Date(today);
-    const year = calendarDay.getUTCFullYear();
-    // January through April belong to the season that started the previous November.
-    const seasonYear = calendarDay.getUTCMonth() < 4 ? year - 1 : year;
-    const seasonStart = Date.UTC(seasonYear, 10, 15);
-    const dayCount = Math.max(0, (today - seasonStart) / DAY_MS + 1);
-    const days = Array.from({ length: dayCount }, (_, i) => {
-      const time = seasonStart + i * DAY_MS;
-      const iso = new Date(time).toISOString().slice(0, 10);
-      return {
-        time, iso, url: MAP_ROOT + iso.replaceAll('-', '') + '00_06.png',
-        state: 'pending', imageURL: '', previous: null
-      };
-    });
-    const lastIndex = days.length - 1;
+    let today, seasonStart;
+    let days = [];
+    let lastIndex = -1;
+    let selected = -1;
     let first = 0;
-    let selected = lastIndex;
+    let fullSeason = false;
     let loading = false;
     let timer = null;
+
+    function rangeStart() {
+      return fullSeason ? 0 : Math.max(0, lastIndex - DEFAULT_DAYS_BACK);
+    }
+
+    function updateCalendar() {
+      const currentDay = todayInMinsk();
+      if (today === currentDay) return;
+      today = currentDay;
+      const calendarDay = new Date(today);
+      const year = calendarDay.getUTCFullYear();
+      // January through April belong to the season that started the previous November.
+      seasonStart = Date.UTC(calendarDay.getUTCMonth() < 4 ? year - 1 : year, 10, 15);
+      const dayCount = Math.max(0, (today - seasonStart) / DAY_MS + 1);
+      const oldDays = days;
+      days = Array.from({ length: dayCount }, (_, i) => {
+        const time = seasonStart + i * DAY_MS;
+        if (oldDays[i]?.time === time) return oldDays[i];
+        const iso = new Date(time).toISOString().slice(0, 10);
+        return {
+          time, iso, url: MAP_ROOT + iso.replaceAll('-', '') + '00_06.png',
+          state: 'pending', imageURL: '', previous: null
+        };
+      });
+      oldDays.forEach((day, i) => {
+        if (day !== days[i] && day.imageURL) URL.revokeObjectURL(day.imageURL);
+      });
+      lastIndex = days.length - 1;
+      selected = lastIndex;
+      first = rangeStart();
+    }
 
     async function loadMap(day) {
       const controller = new AbortController();
@@ -328,12 +353,24 @@
       showDay(Math.max(first, Math.min(lastIndex, selected + amount)));
     }
 
-    async function scan() {
+    function showScanRange(checked) {
+      const total = days.length - rangeStart();
+      progress.max = total;
+      progress.value = checked;
+      byId('message-detail').textContent = 'Проверено дней — ' + checked + ' из ' + total;
+    }
+
+    async function scan(retryMissing = false) {
       if (loading) return;
-      if (todayInMinsk() !== today) { location.reload(); return; }
+      updateCalendar();
+      pause();
+      document.querySelector('.date-bar').hidden = !days.length;
+      document.querySelector('.timeline').hidden = !days.length;
+      loadAll.hidden = !days.length;
+      byId('message').hidden = false;
+      note.hidden = original.hidden = map.hidden = true;
       if (!days.length) {
-        document.querySelector('.date-bar').hidden = true;
-        document.querySelector('.timeline').hidden = true;
+        setControls();
         progress.hidden = true;
         byId('message-title').textContent = 'Межсезонье';
         byId('message-detail').textContent = 'Следующий сезон начнётся ' + fullDate.format(seasonStart);
@@ -342,44 +379,43 @@
         return;
       }
       loading = true;
-      pause();
       setControls();
       byId('refresh').disabled = true;
-      note.hidden = original.hidden = map.hidden = true;
-      byId('message').hidden = progress.hidden = false;
+      loadAll.disabled = rangeStart() === 0;
+      progress.hidden = false;
       byId('message-title').textContent = 'Загрузка карт';
       statusLine.textContent = 'Идёт проверка архива';
+      slider.min = String(rangeStart());
       slider.max = String(lastIndex);
       slider.value = String(selected);
       setDate(byId('date'), days[selected], fullDate);
-      setDate(byId('first'), days[0], shortDate);
+      setDate(byId('first'), days[rangeStart()], shortDate);
       setDate(byId('last'), days[lastIndex], shortDate);
-      // Take recent days first; a gap never stops the search for older maps.
-      const pending = days.filter(day => day.state !== 'ready').reverse();
-      let checked = days.length - pending.length;
-      let cursor = 0;
-      function updateProgress() {
-        progress.max = days.length;
-        progress.value = checked;
-        byId('message-detail').textContent = 'Проверено дней — ' + checked + ' из ' + days.length;
-      }
-      updateProgress();
-      async function worker() {
-        while (cursor < pending.length) {
-          const day = pending[cursor++];
-          if (navigator.onLine) await loadMap(day);
-          else day.state = 'error';
-          checked++;
-          updateProgress();
+      let checked = 0;
+      let next = lastIndex;
+      showScanRange(checked);
+      async function worker(start) {
+        while (next >= start) {
+          const day = days[next--];
+          if (day.state !== 'ready' && (retryMissing || day.state !== 'missing')) {
+            if (navigator.onLine) await loadMap(day);
+            else day.state = 'error';
+          }
+          showScanRange(++checked);
         }
       }
-      await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, worker));
+      // A click can extend the range while the workers finish the recent dates.
+      while (next >= rangeStart()) {
+        const start = rangeStart();
+        await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, () => worker(start)));
+      }
 
       // Each position points to the nearest successfully loaded map on or before that date.
       let previous = null;
       let found = 0;
       let errors = 0;
-      days.forEach((day, i) => {
+      for (let i = rangeStart(); i <= lastIndex; i++) {
+        const day = days[i];
         if (day.state === 'ready') {
           if (found === 0) first = i;
           previous = i;
@@ -388,11 +424,11 @@
           errors++;
         }
         day.previous = previous;
-      });
+      }
       loading = false;
       byId('refresh').disabled = false;
       progress.hidden = true;
-      const counts = 'Карт за период — ' + found + ' из ' + days.length;
+      const counts = 'Карт за период — ' + found + ' из ' + (days.length - rangeStart());
       statusLine.textContent = counts + (errors ? ' · Ошибок загрузки — ' + errors : '');
       if (found === 0) {
         byId('message-title').textContent = errors ? 'Не удалось загрузить карты' : 'Карт за этот период пока нет';
@@ -411,7 +447,18 @@
     byId('next').addEventListener('click', () => step(1));
     play.addEventListener('click', togglePlayback);
     interval.addEventListener('change', () => { if (timer !== null) startTimer(); });
-    byId('refresh').addEventListener('click', scan);
+    loadAll.addEventListener('click', () => {
+      fullSeason = true;
+      loadAll.disabled = true;
+      if (loading) {
+        slider.min = '0';
+        setDate(byId('first'), days[0], shortDate);
+        showScanRange(progress.value);
+      } else {
+        scan();
+      }
+    });
+    byId('refresh').addEventListener('click', () => scan(true));
     document.addEventListener('keydown', event => {
       if (play.disabled || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target.closest('select, a')) return;
