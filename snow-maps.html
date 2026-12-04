@@ -52,14 +52,24 @@
     .original { white-space: nowrap }
     .stage {
       display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 8px;
+      container-type: size;
       height: clamp(370px, calc(100vh - 275px), 724px);
       height: clamp(370px, calc(100svh - 275px), 724px);
       background: #e6edec; border-block: 1px solid var(--border);
     }
-    .stage img {
-      display: block; min-height: 0; min-width: 0;
-      width: 100%; height: 100%; object-fit: contain;
+    .map-viewport {
+      display: flex; width: 100%; height: 100%; overflow: auto; overflow-anchor: none;
     }
+    .map-viewport:has([aria-pressed="true"]) { overscroll-behavior: contain }
+    .map-zoom {
+      --fit-width: min(100cqw, calc(100cqh * var(--map-ratio)));
+      display: block; flex: none; margin: auto; width: var(--fit-width); min-height: 0;
+      padding: 0; border: 0; border-radius: 0; background: transparent; cursor: zoom-in;
+      touch-action: manipulation;
+    }
+    .map-zoom[aria-pressed="true"] { width: calc(2 * var(--fit-width)); cursor: zoom-out }
+    .map-zoom:focus-visible { outline-offset: -3px }
+    .map-zoom img { display: block; width: 100%; height: auto }
     .stage-message { width: min(320px, 90%); text-align: center }
     .stage-message strong { display: block; font-size: 19px }
     .scan-detail { display: block; margin-top: 6px; color: var(--muted) }
@@ -144,7 +154,12 @@
         <a id="original" class="original" aria-label="Открыть оригинал карты" target="_blank" rel="noopener noreferrer" hidden>Оригинал</a>
       </div>
       <div class="stage">
-        <img id="map" width="654" height="700" alt="" hidden>
+        <div id="map-viewport" class="map-viewport" hidden>
+          <button id="map-zoom" class="map-zoom" type="button" aria-label="Двойной масштаб карты"
+                  aria-pressed="false" aria-describedby="date date-note" title="Увеличить карту вдвое">
+            <img id="map" width="654" height="700" alt="" draggable="false">
+          </button>
+        </div>
         <div id="message" class="stage-message">
           <strong id="message-title">Загрузка карт</strong>
           <span id="message-detail" class="scan-detail"></span>
@@ -202,6 +217,8 @@
     const byId = id => document.getElementById(id);
     const slider = byId('slider');
     const map = byId('map');
+    const mapViewport = byId('map-viewport');
+    const mapZoom = byId('map-zoom');
     const note = byId('date-note');
     const original = byId('original');
     const play = byId('play');
@@ -281,6 +298,7 @@
         const probe = new Image();
         probe.src = objectURL;
         await probe.decode();
+        day.aspectRatio = probe.naturalWidth / probe.naturalHeight;
         day.imageURL = objectURL;
         day.state = 'ready';
       } catch {
@@ -316,11 +334,32 @@
       note.hidden = !explanation;
       slider.setAttribute('aria-valuetext', [fullDate.format(day.time), explanation, reason].filter(Boolean).join('. '));
       map.alt = 'Снежный покров. Карта Белгидромета за ' + fullDate.format(frame.time);
+      mapZoom.style.setProperty('--map-ratio', frame.aspectRatio);
       if (map.getAttribute('src') !== frame.imageURL) map.src = frame.imageURL;
       original.href = frame.url;
-      original.hidden = map.hidden = false;
+      original.hidden = mapViewport.hidden = false;
       byId('message').hidden = true;
       setControls();
+    }
+
+    function toggleMapZoom(event) {
+      const zoomIn = mapZoom.getAttribute('aria-pressed') === 'false';
+      const before = map.getBoundingClientRect();
+      mapZoom.setAttribute('aria-pressed', String(zoomIn));
+      mapZoom.title = zoomIn ? 'Клик — исходный масштаб. Shift + колесо — прокрутка по горизонтали.' : 'Увеличить карту вдвое';
+      if (!zoomIn) {
+        mapViewport.scrollTo(0, 0);
+        return;
+      }
+
+      // Keep the clicked point under the pointer. Keyboard activation zooms around the centre.
+      const x = event.detail ? event.clientX : before.left + before.width / 2;
+      const y = event.detail ? event.clientY : before.top + before.height / 2;
+      const after = map.getBoundingClientRect();
+      mapViewport.scrollBy(
+        after.left + (x - before.left) * after.width / before.width - x,
+        after.top + (y - before.top) * after.height / before.height - y
+      );
     }
 
     function pause() {
@@ -368,7 +407,7 @@
       document.querySelector('.timeline').hidden = !days.length;
       loadAll.hidden = !days.length;
       byId('message').hidden = false;
-      note.hidden = original.hidden = map.hidden = true;
+      note.hidden = original.hidden = mapViewport.hidden = true;
       if (!days.length) {
         setControls();
         progress.hidden = true;
@@ -441,6 +480,15 @@
       showDay(Math.max(first, selected));
     }
 
+    mapZoom.addEventListener('click', toggleMapZoom);
+    mapViewport.addEventListener('wheel', event => {
+      if (!event.shiftKey || event.ctrlKey || event.deltaX || mapViewport.scrollWidth <= mapViewport.clientWidth) return;
+      event.preventDefault();
+      let distance = event.deltaY;
+      if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) distance *= parseFloat(getComputedStyle(mapViewport).lineHeight);
+      if (event.deltaMode === WheelEvent.DOM_DELTA_PAGE) distance *= mapViewport.clientWidth;
+      mapViewport.scrollLeft += distance;
+    }, { passive: false });
     slider.addEventListener('pointerdown', pause);
     slider.addEventListener('input', () => { pause(); showDay(Number(slider.value)); });
     byId('prev').addEventListener('click', () => step(-1));
