@@ -68,6 +68,7 @@
       touch-action: manipulation;
     }
     .map-zoom[aria-pressed="true"] { width: calc(2 * var(--fit-width)); cursor: zoom-out }
+    .map-zoom.is-panning { cursor: grabbing; user-select: none }
     .map-zoom:focus-visible { outline-offset: -3px }
     .map-zoom img { display: block; width: 100%; height: auto }
     .stage-message { width: min(320px, 90%); text-align: center }
@@ -242,6 +243,7 @@
     let fullSeason = false;
     let loading = false;
     let timer = null;
+    let mapDrag = null;
 
     function rangeStart() {
       return fullSeason ? 0 : Math.max(0, lastIndex - DEFAULT_DAYS_BACK);
@@ -343,11 +345,15 @@
     }
 
     function toggleMapZoom(event) {
+      if (event.button !== 0) return;
       const zoomIn = mapZoom.getAttribute('aria-pressed') === 'false';
       const before = map.getBoundingClientRect();
       mapZoom.setAttribute('aria-pressed', String(zoomIn));
-      mapZoom.title = zoomIn ? 'Клик — исходный масштаб. Shift + колесо — прокрутка по горизонтали.' : 'Увеличить карту вдвое';
+      mapZoom.title = zoomIn
+        ? 'Перетаскивайте карту правой кнопкой мыши. Левый клик — исходный масштаб. Shift + колесо — по горизонтали.'
+        : 'Увеличить карту вдвое';
       if (!zoomIn) {
+        stopMapDrag();
         mapViewport.scrollTo(0, 0);
         return;
       }
@@ -360,6 +366,14 @@
         after.left + (x - before.left) * after.width / before.width - x,
         after.top + (y - before.top) * after.height / before.height - y
       );
+    }
+
+    function stopMapDrag() {
+      if (!mapDrag) return;
+      const { pointerId } = mapDrag;
+      mapDrag = null;
+      mapZoom.classList.remove('is-panning');
+      if (mapZoom.hasPointerCapture(pointerId)) mapZoom.releasePointerCapture(pointerId);
     }
 
     function pause() {
@@ -403,6 +417,7 @@
       if (loading) return;
       updateCalendar();
       pause();
+      stopMapDrag();
       document.querySelector('.date-bar').hidden = !days.length;
       document.querySelector('.timeline').hidden = !days.length;
       loadAll.hidden = !days.length;
@@ -481,6 +496,43 @@
     }
 
     mapZoom.addEventListener('click', toggleMapZoom);
+    mapZoom.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse' || event.button !== 2 || mapZoom.getAttribute('aria-pressed') !== 'true') return;
+      event.preventDefault();
+      mapZoom.setPointerCapture(event.pointerId);
+      mapDrag = {
+        pointerId: event.pointerId,
+        anchorX: event.clientX + mapViewport.scrollLeft,
+        anchorY: event.clientY + mapViewport.scrollTop
+      };
+      mapZoom.classList.add('is-panning');
+    });
+    mapZoom.addEventListener('pointermove', event => {
+      if (event.pointerId !== mapDrag?.pointerId) return;
+      if (!(event.buttons & 2)) {
+        stopMapDrag();
+        return;
+      }
+      const maxLeft = mapViewport.scrollWidth - mapViewport.clientWidth;
+      const maxTop = mapViewport.scrollHeight - mapViewport.clientHeight;
+      const left = Math.max(0, Math.min(maxLeft, mapDrag.anchorX - event.clientX));
+      const top = Math.max(0, Math.min(maxTop, mapDrag.anchorY - event.clientY));
+      mapViewport.scrollTo(left, top);
+      // Re-anchor at the edges so reversing the mouse immediately moves the map again.
+      mapDrag.anchorX = event.clientX + left;
+      mapDrag.anchorY = event.clientY + top;
+    });
+    function finishMapPointer(event) {
+      if (event.pointerId === mapDrag?.pointerId) stopMapDrag();
+    }
+    mapZoom.addEventListener('pointerup', finishMapPointer);
+    mapZoom.addEventListener('pointercancel', finishMapPointer);
+    mapZoom.addEventListener('lostpointercapture', finishMapPointer);
+    window.addEventListener('blur', stopMapDrag);
+    mapZoom.addEventListener('contextmenu', event => {
+      if (event.button === 2 && (!event.pointerType || event.pointerType === 'mouse') &&
+          mapZoom.getAttribute('aria-pressed') === 'true') event.preventDefault();
+    });
     mapViewport.addEventListener('wheel', event => {
       if (!event.shiftKey || event.ctrlKey || event.deltaX || mapViewport.scrollWidth <= mapViewport.clientWidth) return;
       event.preventDefault();
