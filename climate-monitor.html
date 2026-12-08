@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f4f2">
+  <title>Климатический монитор · Тула</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172f34; background: #f0f4f2;
+      --muted: #51666b; --line: #d3dedb; --accent: #096769; --cold: #266d98; --warm: #ae4a32;
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, p, figure { margin: 0 }
+    main { max-width: 964px; margin: auto; padding: 28px 22px 24px }
+    .mast { border-bottom: 2px solid #26484a; padding-bottom: 14px; margin-bottom: 16px }
+    .station { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 13px }
+    .town { font-weight: 720; font-size: 17px; color: var(--accent) }
+    h1 { margin-top: 3px; font-size: clamp(29px, 4.7vw, 45px); letter-spacing: -.05em; line-height: 1.12 }
+    h2 { font-size: clamp(19px, 2.8vw, 24px); letter-spacing: -.035em; line-height: 1.2 }
+    .card { background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+    .card + .card { margin-top: 16px }
+    .section-head { padding: 17px 20px 14px; display: flex; align-items: end; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap }
+    .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px }
+    .coverage { font-size: 14px; color: var(--accent); font-weight: 550 }
+    .table-frame { overflow: auto; max-height: 336px; border-top: 1px solid var(--line); scrollbar-color: #b7c8c4 transparent }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
+    th, td { padding: 6px clamp(6px, 2vw, 24px); border-bottom: 1px solid #e8eeeb }
+    thead th { position: sticky; top: 0; z-index: 1; background: #f2f6f4; border-bottom-color: var(--line); font-size: 13px; font-weight: 600; color: var(--muted) }
+    thead small { font-size: inherit; font-weight: 400 }
+    tbody td, tbody th { font-size: 15px }
+    th:first-child { text-align: left }
+    tbody th { font-weight: 550 }
+    .cold { color: var(--cold) } .warm { color: var(--warm) }
+    tr.latest { background: #eef6f2 }
+    tr.latest th { box-shadow: inset 3px 0 var(--accent) }
+    .pending, td.missing { color: #758388 }
+    .plot-card { padding: 17px 20px 15px }
+    .legend { display: flex; flex-wrap: wrap; gap: 5px 20px; padding: 0; margin: 12px 0 2px; list-style: none }
+    .legend li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px }
+    .key { display: inline-block; width: 22px; border-top: 3px solid }
+    .key.record { border-top: 2px dashed }
+    #chart { display: block; width: 100%; height: clamp(226px, 33vw, 301px) }
+    #chart text { fill: var(--muted); font: 12px/1 sans-serif; font-variant-numeric: tabular-nums }
+    #chart .grid { stroke: #dee6e3 } #chart .zero { stroke: #96aaa5 }
+    #chart .marker { stroke: #607975; stroke-dasharray: 3 4; pointer-events: none }
+    .detail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums }
+    .detail span span { color: var(--muted) }
+    select { font: inherit; font-weight: 600; color: #173c3d; background: #f1f6f3; border: 1px solid #bdd0ca; border-radius: 6px; padding: 5px 6px; cursor: pointer }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; padding: 12px 2px 0; font-size: 13px; color: var(--muted) }
+    a { color: var(--accent); text-underline-offset: .18em }
+    :focus-visible { outline: 2px solid #18788b; outline-offset: -2px }
+    .notice { margin: 0 0 12px; color: #805c28; font-size: 14px }
+    .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+    @media (max-width: 630px) {
+      main { padding: 17px 9px }
+      .mast { margin: 0 3px 12px; padding-bottom: 12px }
+      .section-head, .plot-card { padding: 13px 10px }
+      thead small { display: block; font-size: 11px }
+      th, td { padding: 7px 5px }
+      thead th { font-size: 12px } tbody td, tbody th { font-size: 14px }
+      .table-frame { max-height: 303px }
+      .legend { gap: 4px 12px } .detail { column-gap: 12px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="mast">
+      <p class="station"><span class="town">Тула</span><span>Метеостанция 27719</span></p>
+      <h1>Климатический монитор</h1>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <noscript>Для просмотра таблицы и графика включите JavaScript.</noscript>
+    <section class="card" aria-labelledby="month">
+      <div class="section-head">
+        <div><p class="eyebrow">Суточные наблюдения</p><h2 id="month">Текущий месяц</h2></div>
+        <p id="coverage" class="coverage"></p>
+      </div>
+      <div class="table-frame" tabindex="0" role="region" aria-label="Таблица погоды за месяц">
+        <table>
+          <caption class="sr">Наблюдения метеостанции Тула по дням месяца</caption>
+          <thead><tr>
+            <th scope="col">День</th><th scope="col" class="cold">Мин. <small>°C</small></th>
+            <th scope="col">Средняя <small>°C</small></th><th scope="col" class="warm">Макс. <small>°C</small></th>
+            <th scope="col">От нормы <small>°C</small></th><th scope="col">Осадки <small>мм</small></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card plot-card" aria-labelledby="plot-heading">
+      <h2 id="plot-heading">Температура по дням</h2>
+      <ul class="legend" aria-label="Обозначения графика">
+        <li><i class="key cold" aria-hidden="true"></i>Минимум</li>
+        <li><i class="key warm" aria-hidden="true"></i>Максимум</li>
+        <li><i class="key record cold" aria-hidden="true"></i>Рекордный минимум</li>
+        <li><i class="key record warm" aria-hidden="true"></i>Рекордный максимум</li>
+      </ul>
+      <figure>
+        <svg id="chart" role="img" aria-labelledby="plot-heading" aria-describedby="chart-desc"></svg>
+        <p id="chart-desc" class="sr">По горизонтали показаны дни месяца, по вертикали — температура в градусах Цельсия. Точные значения и годы рекордов доступны при выборе даты под графиком.</p>
+        <figcaption class="detail">
+          <select id="day" aria-label="День для сравнения температур"></select>
+          <span><span>Наблюдения</span> <b id="actual"></b></span>
+          <span><span>Рекорды</span> <b id="historical"></b></span>
+        </figcaption>
+      </figure>
+    </section>
+    <footer>
+      <span>Метеорологические сутки в Туле начинаются в 21:00 МСК.</span>
+      <span>Источник данных — <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
+    </footer>
+  </main>
+  <script id="snapshot" type="application/json">{"station":"27719","month":"2026-12","days":[{"min":-10.5,"mean":-7.0,"max":-4.6,"anomaly":-3.6,"precip":0.0,"recordLow":{"value":-27.8,"year":"1998"},"recordHigh":{"value":8.1,"year":"2012"}},{"min":-6.0,"mean":-5.2,"max":-4.1,"anomaly":-1.7,"precip":1.5,"recordLow":{"value":-27.3,"year":"2010"},"recordHigh":{"value":8.5,"year":"2009"}},{"min":-6.8,"mean":-5.9,"max":-4.9,"anomaly":-2.2,"precip":0.4,"recordLow":{"value":-19.3,"year":"2010"},"recordHigh":{"value":7.5,"year":"2009"}},{"min":-6.9,"mean":-5.8,"max":-4.8,"anomaly":-2.0,"precip":13.0,"recordLow":{"value":-18.0,"year":"1973"},"recordHigh":{"value":6.2,"year":"2008"}},{"min":-15.7,"mean":-8.4,"max":-5.1,"anomaly":-4.5,"precip":0.0,"recordLow":{"value":-26.1,"year":"1959"},"recordHigh":{"value":7.0,"year":"2008"}},{"min":-15.9,"mean":-11.2,"max":-8.5,"anomaly":-7.2,"precip":0.2,"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":9.3,"year":"2008"}},{"min":-8.5,"mean":-4.1,"max":-1.2,"anomaly":0.1,"precip":2.0,"recordLow":{"value":-32.2,"year":"1959"},"recordHigh":{"value":8.5,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"1959"},"recordHigh":{"value":7.2,"year":"2008"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":7.0,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-23.9,"year":"1968"},"recordHigh":{"value":5.6,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1968"},"recordHigh":{"value":3.1,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-27.8,"year":"1959"},"recordHigh":{"value":4.8,"year":"2025"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-27.2,"year":"1963"},"recordHigh":{"value":4.7,"year":"1999"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.1,"year":"1963"},"recordHigh":{"value":3.0,"year":"2000"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.3,"year":"1997"},"recordHigh":{"value":7.8,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-33.2,"year":"1997"},"recordHigh":{"value":8.7,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.8,"year":"1997"},"recordHigh":{"value":8.1,"year":"2017"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.8,"year":"1994"},"recordHigh":{"value":3.5,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-29.9,"year":"1994"},"recordHigh":{"value":5.2,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.2,"year":"1994"},"recordHigh":{"value":4.5,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.8,"year":"1994"},"recordHigh":{"value":8.9,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":7.2,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1967"},"recordHigh":{"value":6.6,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"1967"},"recordHigh":{"value":8.7,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":4.6,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.3,"year":"1996"},"recordHigh":{"value":4.0,"year":"2009"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-33.1,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-29.3,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"2002"},"recordHigh":{"value":3.9,"year":"2017"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.5,"year":"1996"},"recordHigh":{"value":4.2,"year":"2023"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.1,"year":"1969"},"recordHigh":{"value":2.8,"year":"1970"}}],"updatedAt":"2026-12-08T11:00:35+00:00"}</script>
+  <script>
+    'use strict';
+    const DATA_URL = 'https://raw.githubusercontent.com/dxennu/Pages/main/data/tula.json';
+    const SNAPSHOT = JSON.parse(document.getElementById('snapshot').textContent);
+    const byId = id => document.getElementById(id);
+    const chart = byId('chart');
+    const daySelect = byId('day');
+    const fields = ['min', 'mean', 'max', 'anomaly', 'precip'];
+    const number = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    const monthFormat = new Intl.DateTimeFormat('ru-RU', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+    const dayFormat = new Intl.DateTimeFormat('ru-RU', {day: 'numeric', month: 'long', timeZone: 'UTC'});
+    const dateParts = new Intl.DateTimeFormat('en-GB', {year: 'numeric', month: '2-digit', timeZone: 'Europe/Moscow'});
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const margin = {left: 38, right: 12, top: 22, bottom: 28};
+    let data;
+    let selected = 0;
+    let picked = false;
+    let plotWidth = 0;
+    let marker;
+    let lastAttempt = 0;
+
+    function currentMonth() {
+      const parts = Object.fromEntries(dateParts.formatToParts(new Date()).map(p => [p.type, p.value]));
+      return parts.year + '-' + parts.month;
+    }
+    function daysInMonth(month) {
+      const [year, monthNumber] = month.split('-').map(Number);
+      return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    }
+    function validSnapshot(value, month) {
+      if (value?.station !== '27719' || value.month !== month || !Array.isArray(value.days) ||
+          value.days.length !== daysInMonth(month) || !Number.isFinite(Date.parse(value.updatedAt))) return false;
+      const record = r => r && Number.isFinite(r.value) && typeof r.year === 'string';
+      return value.days.every(row => row && record(row.recordLow) && record(row.recordHigh) &&
+        fields.every(key => row[key] === null || Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')));
+    }
+    function dateOf(index) {
+      return new Date(data.month + '-' + String(index + 1).padStart(2, '0') + 'T00:00:00Z');
+    }
+    function valueText(value, signed = true) {
+      if (value == null) return '—';
+      if (value === 'trace') return 'следы';
+      const sign = value < 0 ? '−' : (signed && value > 0 ? '+' : '');
+      return sign + number.format(Math.abs(value));
+    }
+    function svg(tag, attrs, text) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function xAt(index) {
+      return margin.left + index * (plotWidth - margin.left - margin.right) / (data.days.length - 1);
+    }
+    function showDay(index) {
+      selected = index;
+      daySelect.selectedIndex = index;
+      const row = data.days[index];
+      byId('actual').textContent = row.min == null && row.max == null ? '—' :
+        valueText(row.min) + ' / ' + valueText(row.max) + ' °C';
+      const recordText = r => r ? valueText(r.value) + '° (' + r.year + ')' : '—';
+      byId('historical').textContent = recordText(row.recordLow) + ' / ' + recordText(row.recordHigh);
+      if (marker) {
+        marker.setAttribute('x1', xAt(index));
+        marker.setAttribute('x2', xAt(index));
+      }
+    }
+    function drawChart() {
+      const box = chart.getBoundingClientRect();
+      plotWidth = box.width;
+      const h = box.height;
+      if (!plotWidth || !h) return;
+      chart.setAttribute('viewBox', '0 0 ' + plotWidth + ' ' + h);
+      chart.replaceChildren();
+      marker = null;
+      const samples = data.days.flatMap(r => [r.min, r.max, r.recordLow?.value, r.recordHigh?.value]).filter(Number.isFinite);
+      if (!samples.length) {
+        chart.append(svg('text', {x: '50%', y: '50%', 'text-anchor': 'middle'}, 'Данных за этот месяц пока нет'));
+        return;
+      }
+      const min = Math.min(...samples), max = Math.max(...samples);
+      const tick = max - min > 55 ? 10 : 5;
+      const bottom = Math.floor((min - 1) / tick) * tick, top = Math.ceil((max + 1) / tick) * tick;
+      const yAt = v => margin.top + (top - v) * (h - margin.top - margin.bottom) / (top - bottom);
+      chart.append(svg('text', {x: 2, y: 13}, '°C'));
+      for (let v = bottom; v <= top; v += tick) {
+        const y = yAt(v);
+        chart.append(svg('line', {x1: margin.left, x2: plotWidth - margin.right, y1: y, y2: y, class: v === 0 ? 'zero' : 'grid'}));
+        chart.append(svg('text', {x: margin.left - 7, y: y + 4, 'text-anchor': 'end'}, String(v).replace('-', '−')));
+      }
+      const n = data.days.length;
+      const labels = [1,5,10,15,20,25,n];
+      for (const day of labels) chart.append(svg('text', {x: xAt(day - 1), y: h - 5, 'text-anchor': 'middle'}, day));
+      marker = svg('line', {x1: xAt(selected), x2: xAt(selected), y1: margin.top, y2: h - margin.bottom, class: 'marker'});
+      chart.append(marker);
+      for (const [key, color, isRecord] of [
+        ['recordLow','#427e9e',true], ['recordHigh','#b36853',true], ['min','#266d98',false], ['max','#ae4a32',false]
+      ]) {
+        const line = svg('path', {fill: 'none', stroke: color, 'stroke-width': isRecord ? 1.5 : 2.6, 'stroke-linejoin': 'round'});
+        if (isRecord) line.setAttribute('stroke-dasharray', '4 4');
+        const group = svg('g', {'data-series': key});
+        group.append(line);
+        let path = '', next = 'M';
+        data.days.forEach((row, i) => {
+          const v = isRecord ? row[key]?.value : row[key];
+          if (!Number.isFinite(v)) { next = 'M'; return; }
+          const x = xAt(i), y = yAt(v);
+          path += next + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
+          next = 'L';
+          group.append(svg('circle', {cx: x, cy: y, r: isRecord ? 2 : 3.2, fill: isRecord ? 'white' : color, stroke: color}));
+        });
+        line.setAttribute('d', path);
+        chart.append(group);
+      }
+    }
+    function display(snapshot) {
+      const keep = picked && data?.month === snapshot.month;
+      data = snapshot;
+      const month = monthFormat.format(dateOf(0));
+      byId('month').textContent = month[0].toLocaleUpperCase('ru') + month.slice(1);
+      let latest = -1;
+      const rows = document.createDocumentFragment(), options = document.createDocumentFragment();
+      data.days.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        const published = fields.some(key => row[key] != null);
+        if (published) latest = index;
+        else tr.className = 'pending';
+        const day = document.createElement('th');
+        day.scope = 'row'; day.textContent = index + 1;
+        tr.append(day);
+        for (const key of fields) {
+          const cell = tr.insertCell();
+          cell.textContent = valueText(row[key], key !== 'precip');
+          if (row[key] == null) cell.className = 'missing';
+          else if (key === 'min') cell.className = 'cold';
+          else if (key === 'max') cell.className = 'warm';
+        }
+        rows.append(tr);
+        options.append(new Option(dayFormat.format(dateOf(index)), String(index)));
+      });
+      if (latest >= 0) rows.children[latest].classList.add('latest');
+      byId('rows').replaceChildren(rows);
+      daySelect.replaceChildren(options);
+      byId('coverage').textContent = latest >= 0 ? 'Данные по ' + dayFormat.format(dateOf(latest)) : 'Ожидаем наблюдения';
+      selected = keep ? selected : Math.max(0, latest);
+      drawChart();
+      showDay(selected);
+    }
+    function pickAt(event) {
+      const rect = chart.getBoundingClientRect();
+      const f = (event.clientX - rect.left - margin.left) / (rect.width - margin.left - margin.right);
+      picked = true;
+      showDay(Math.round(Math.min(1, Math.max(0, f)) * (data.days.length - 1)));
+    }
+    chart.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pickAt(event); });
+    chart.addEventListener('click', pickAt);
+    daySelect.addEventListener('change', () => { picked = true; showDay(daySelect.selectedIndex); });
+    function notice(message) {
+      byId('notice').textContent = message;
+      byId('notice').hidden = !message;
+    }
+    async function refresh() {
+      const month = currentMonth();
+      lastAttempt = Date.now();
+      if (!data || data.month !== month) {
+        display(validSnapshot(SNAPSHOT, month) ? SNAPSHOT : {month, days: Array.from({length: daysInMonth(month)}, () => ({}))});
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(DATA_URL, {cache: 'no-cache', credentials: 'omit', signal: controller.signal});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const fresh = await response.json();
+        if (currentMonth() !== month) return;
+        if (fresh.month < month) {
+          notice(data.updatedAt ? 'Показана сохранённая копия за текущий месяц.' : 'Сводка за новый месяц ещё не опубликована.');
+          return;
+        }
+        if (!validSnapshot(fresh, month)) throw new Error('Invalid station data');
+        if (!data.updatedAt || Date.parse(fresh.updatedAt) > Date.parse(data.updatedAt)) display(fresh);
+        notice('');
+      } catch {
+        notice(data.updatedAt ? 'Свежие данные недоступны. Показана сохранённая копия.' : 'Получить данные за текущий месяц пока не удалось.');
+      } finally { clearTimeout(timer); }
+    }
+    refresh();
+    new ResizeObserver(drawChart).observe(chart);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (data.month !== currentMonth() || Date.now() - lastAttempt >= 6 * 3600000)) refresh();
+    });
+  </script>
+</body>
+</html>

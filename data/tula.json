@@ -1,0 +1,472 @@
+{
+  "station": "27719",
+  "month": "2026-12",
+  "days": [
+    {
+      "min": -10.5,
+      "mean": -7.0,
+      "max": -4.6,
+      "anomaly": -3.6,
+      "precip": 0.0,
+      "recordLow": {
+        "value": -27.8,
+        "year": "1998"
+      },
+      "recordHigh": {
+        "value": 8.1,
+        "year": "2012"
+      }
+    },
+    {
+      "min": -6.0,
+      "mean": -5.2,
+      "max": -4.1,
+      "anomaly": -1.7,
+      "precip": 1.5,
+      "recordLow": {
+        "value": -27.3,
+        "year": "2010"
+      },
+      "recordHigh": {
+        "value": 8.5,
+        "year": "2009"
+      }
+    },
+    {
+      "min": -6.8,
+      "mean": -5.9,
+      "max": -4.9,
+      "anomaly": -2.2,
+      "precip": 0.4,
+      "recordLow": {
+        "value": -19.3,
+        "year": "2010"
+      },
+      "recordHigh": {
+        "value": 7.5,
+        "year": "2009"
+      }
+    },
+    {
+      "min": -6.9,
+      "mean": -5.8,
+      "max": -4.8,
+      "anomaly": -2.0,
+      "precip": 13.0,
+      "recordLow": {
+        "value": -18.0,
+        "year": "1973"
+      },
+      "recordHigh": {
+        "value": 6.2,
+        "year": "2008"
+      }
+    },
+    {
+      "min": -15.7,
+      "mean": -8.4,
+      "max": -5.1,
+      "anomaly": -4.5,
+      "precip": 0.0,
+      "recordLow": {
+        "value": -26.1,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 7.0,
+        "year": "2008"
+      }
+    },
+    {
+      "min": -15.9,
+      "mean": -11.2,
+      "max": -8.5,
+      "anomaly": -7.2,
+      "precip": 0.2,
+      "recordLow": {
+        "value": -28.9,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 9.3,
+        "year": "2008"
+      }
+    },
+    {
+      "min": -8.5,
+      "mean": -4.1,
+      "max": -1.2,
+      "anomaly": 0.1,
+      "precip": 2.0,
+      "recordLow": {
+        "value": -32.2,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 8.5,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -30.0,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 7.2,
+        "year": "2008"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -28.9,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 7.0,
+        "year": "2006"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -23.9,
+        "year": "1968"
+      },
+      "recordHigh": {
+        "value": 5.6,
+        "year": "2006"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -25.0,
+        "year": "1968"
+      },
+      "recordHigh": {
+        "value": 3.1,
+        "year": "2006"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -27.8,
+        "year": "1959"
+      },
+      "recordHigh": {
+        "value": 4.8,
+        "year": "2025"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -27.2,
+        "year": "1963"
+      },
+      "recordHigh": {
+        "value": 4.7,
+        "year": "1999"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -26.1,
+        "year": "1963"
+      },
+      "recordHigh": {
+        "value": 3.0,
+        "year": "2000"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -30.3,
+        "year": "1997"
+      },
+      "recordHigh": {
+        "value": 7.8,
+        "year": "2006"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -33.2,
+        "year": "1997"
+      },
+      "recordHigh": {
+        "value": 8.7,
+        "year": "2006"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -28.8,
+        "year": "1997"
+      },
+      "recordHigh": {
+        "value": 8.1,
+        "year": "2017"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -26.8,
+        "year": "1994"
+      },
+      "recordHigh": {
+        "value": 3.5,
+        "year": "2019"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -29.9,
+        "year": "1994"
+      },
+      "recordHigh": {
+        "value": 5.2,
+        "year": "2019"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -30.2,
+        "year": "1994"
+      },
+      "recordHigh": {
+        "value": 4.5,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -28.8,
+        "year": "1994"
+      },
+      "recordHigh": {
+        "value": 8.9,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -25.0,
+        "year": "1969"
+      },
+      "recordHigh": {
+        "value": 7.2,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -25.0,
+        "year": "1967"
+      },
+      "recordHigh": {
+        "value": 6.6,
+        "year": "2019"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -30.0,
+        "year": "1967"
+      },
+      "recordHigh": {
+        "value": 8.7,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -25.0,
+        "year": "1969"
+      },
+      "recordHigh": {
+        "value": 4.6,
+        "year": "2015"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -28.3,
+        "year": "1996"
+      },
+      "recordHigh": {
+        "value": 4.0,
+        "year": "2009"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -33.1,
+        "year": "1996"
+      },
+      "recordHigh": {
+        "value": 5.0,
+        "year": "2011"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -29.3,
+        "year": "1996"
+      },
+      "recordHigh": {
+        "value": 5.0,
+        "year": "2011"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -30.0,
+        "year": "2002"
+      },
+      "recordHigh": {
+        "value": 3.9,
+        "year": "2017"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -28.5,
+        "year": "1996"
+      },
+      "recordHigh": {
+        "value": 4.2,
+        "year": "2023"
+      }
+    },
+    {
+      "min": null,
+      "mean": null,
+      "max": null,
+      "anomaly": null,
+      "precip": null,
+      "recordLow": {
+        "value": -26.1,
+        "year": "1969"
+      },
+      "recordHigh": {
+        "value": 2.8,
+        "year": "1970"
+      }
+    }
+  ],
+  "updatedAt": "2026-12-08T11:00:35+00:00"
+}

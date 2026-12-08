@@ -1,0 +1,36 @@
+name: Update Tula climate monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tula-climate-data
+  cancel-in-progress: false
+
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Read current observations and records
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tula-env"
+          "$RUNNER_TEMP/tula-env/bin/pip" install --disable-pip-version-check --only-binary=:all: lxml==6.1.1
+          "$RUNNER_TEMP/tula-env/bin/python" .github/scripts/update_tula.py
+      - name: Publish changed data
+        run: |
+          if git diff --quiet -- data/tula.json; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/tula.json
+          git commit -m 'Update weather observations for Tula'
+          git pull --rebase origin main
+          git push origin HEAD:main
