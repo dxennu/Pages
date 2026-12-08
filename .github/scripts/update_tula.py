@@ -49,6 +49,23 @@ def records(document, panel_id, day_numbers, extra_leap_day):
     return result
 
 
+def month_summary(document):
+    text = " ".join(clean(block) for block in document.find_class("climate-text"))
+    labels = {
+        "tempNormal": (r"Норма среднемесячной температуры [^:]+:", "°"),
+        "tempMean": (r"Фактическая температура месяца по данным наблюдений:", "°"),
+        "tempAnomaly": (r"Отклонение от нормы:", "°"),
+        "precipNormal": (r"Норма суммы осадков [^:]+:", "мм"),
+        "precipTotal": (r"Выпало осадков:", "мм"),
+        "precipPercent": (r"Эта сумма составляет", "%"),
+    }
+    summary = {}
+    for key, (label, unit) in labels.items():
+        match = re.search(rf"{label}\s*({NUMBER})\s*{unit}", text)
+        summary[key] = float(match[1].replace(",", ".")) if match else None
+    return summary
+
+
 def parse_month(source_html, year, month):
     doc = html.fromstring(source_html)
     form, = doc.xpath('//form[.//input[@name="id" and @value="27719"]][.//select[@name="month"]]')
@@ -87,7 +104,7 @@ def parse_month(source_html, year, month):
         day = {f: observation(v, f) for f, v in zip(FIELDS, cells[1:])}
         days.append({**day, **extremes})
     return {"station": STATION, "month": f"{year:04}-{month:02}", "days": days,
-            "recordCalendar": {f"{month:02}": month_records}}
+            "recordCalendar": {f"{month:02}": month_records}, "summary": month_summary(doc)}
 
 
 def latest_day(data):

@@ -4154,5 +4154,13 @@
       }
     ]
   },
-  "updatedAt": "2026-12-08T17:32:53+00:00"
+  "summary": {
+    "tempNormal": -5.0,
+    "tempMean": -6.8,
+    "tempAnomaly": -3.0,
+    "precipNormal": 45.0,
+    "precipTotal": 17.0,
+    "precipPercent": 38.0
+  },
+  "updatedAt": "2026-12-08T17:54:35+00:00"
 }
