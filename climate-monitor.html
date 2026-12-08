@@ -22,8 +22,9 @@
     h1 { margin-top: 3px; font-size: clamp(29px, 4.7vw, 45px); letter-spacing: -.05em; line-height: 1.12 }
     h2 { font-size: clamp(19px, 2.8vw, 24px); letter-spacing: -.035em; line-height: 1.2 }
     .card { background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
-    .monitor-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(285px, 26vw, 330px); gap: 16px; align-items: start }
-    .month-column { display: grid; min-width: 0; gap: 16px }
+    .monitor-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(285px, 26vw, 330px); gap: 16px }
+    .month-column { display: grid; grid-template-rows: 1fr auto; min-width: 0; gap: 16px }
+    .observations-card, .record-card { display: grid; grid-template-rows: auto 1fr }
     .record-card .section-head { align-items: center; padding: 16px 14px; gap: 8px }
     .record-card h2 { font-size: 20px }
     .record-card select { font-size: 14px }
@@ -34,12 +35,16 @@
     .section-head { padding: 17px 20px 14px; display: flex; align-items: end; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap }
     .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px }
     .coverage { font-size: 14px; color: var(--accent); font-weight: 550 }
-    .table-frame { overflow: auto; max-height: 336px; border-top: 1px solid var(--line); scrollbar-color: #b7c8c4 transparent }
+    .table-frame { min-width: 0; overflow-x: auto; border-top: 1px solid var(--line) }
+    .table-frame table, .record-table { height: 100% }
     table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
     th, td { padding: 6px clamp(6px, 2vw, 24px); border-bottom: 1px solid #e8eeeb }
     thead th { position: sticky; top: 0; z-index: 1; background: #f2f6f4; border-bottom-color: var(--line); font-size: 13px; font-weight: 600; color: var(--muted) }
     thead small { font-size: inherit; font-weight: 400 }
     tbody td, tbody th { font-size: 15px }
+    .table-frame :is(th, td) { padding: 0 clamp(5px, 1.2vw, 18px); font-size: 13px; line-height: 1.15 }
+    .table-frame thead th { padding-block: 5px }
+    .table-frame tbody tr:last-child > * { border-bottom: 0 }
     th:first-child { text-align: left }
     tbody th { font-weight: 550 }
     .cold { color: var(--cold) } .warm { color: var(--warm) }
@@ -65,6 +70,7 @@
     .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
     @media (max-width: 860px) {
       .monitor-layout { grid-template-columns: minmax(0, 1fr) }
+      .table-frame tbody :is(th, td) { padding-block: 1px; font-size: 14px }
     }
     @media (max-width: 630px) {
       main { padding: 17px 9px }
@@ -73,7 +79,8 @@
       thead small { display: block; font-size: 11px }
       th, td { padding: 7px 5px }
       thead th { font-size: 12px } tbody td, tbody th { font-size: 14px }
-      .table-frame { max-height: 303px }
+      .table-frame :is(th, td) { padding-inline: 3px }
+      .table-frame thead th { font-size: 12px; white-space: normal }
       .legend { gap: 4px 12px } .detail { column-gap: 12px }
     }
   </style>
@@ -88,7 +95,7 @@
     <noscript>Для просмотра таблицы и графика включите JavaScript.</noscript>
     <div class="monitor-layout">
       <div class="month-column">
-        <section class="card" aria-labelledby="month">
+        <section class="card observations-card" aria-labelledby="month">
           <div class="section-head">
             <div><p class="eyebrow">Суточные наблюдения</p><h2 id="month">Текущий месяц</h2></div>
             <p id="coverage" class="coverage"></p>
