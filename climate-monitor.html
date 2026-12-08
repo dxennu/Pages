@@ -83,8 +83,12 @@
     .rain-ring[data-over] { --rest: var(--rain-extra) }
     .rain-ring span { display: grid; place-content: center; width: 58px; height: 58px; border-radius: 50%; background: white; text-align: center; font-size: 16px; font-weight: 650; line-height: 1.1 }
     .rain-ring small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500 }
+    .rain-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px }
+    .rain-amount small { color: var(--muted); font-size: 11px }
     .rain-facts { margin-top: 3px; font-size: 12px }
     .rain-facts.over { color: #88511d }
+    .rain-ring[data-over] + div .rain-facts::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--rain) }
+    .rain-ring[data-over] + div .rain-facts.over::before { background: var(--rain-extra) }
     select { font: inherit; font-weight: 600; color: #173c3d; background: #f1f6f3; border: 1px solid #bdd0ca; border-radius: 6px; padding: 5px 6px; cursor: pointer }
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; padding: 12px 2px 0; font-size: 13px; color: var(--muted) }
     a { color: var(--accent); text-underline-offset: .18em }
@@ -188,9 +192,9 @@
           <div class="summary-part">
             <h3>Осадки</h3>
             <div class="rain-summary">
-              <div class="rain-ring" id="rain-ring"><span><b id="rain-percent">—</b><small>нормы</small></span></div>
+              <div class="rain-ring" id="rain-ring" role="img" aria-label="Доля месячной нормы осадков"><span><b id="rain-percent">—</b><small>нормы</small></span></div>
               <div>
-                <strong class="summary-value" id="rain-total">—</strong>
+                <p class="rain-amount"><strong class="summary-value" id="rain-total">—</strong><small id="rain-total-note"></small></p>
                 <p class="rain-facts" id="rain-normal"></p>
                 <p class="rain-facts" id="rain-balance"></p>
               </div>
@@ -303,6 +307,7 @@
       }
       const over = percent > 100;
       byId('rain-total').textContent = rainfall(total);
+      byId('rain-total-note').textContent = total == null ? '' : over ? 'выпало · весь круг' : 'выпало';
       byId('rain-normal').textContent = 'Норма месяца ' + rainfall(normal);
       byId('rain-percent').textContent = percent == null ? '—' : shortNumber.format(percent) + '%';
       let balance = '';
@@ -319,8 +324,14 @@
       ring.title = percent == null ? '' : over ?
         'Весь круг — выпавшие осадки. Зелёный сектор показывает месячную норму, охристый — осадки сверх нормы.' :
         'Весь круг — месячная норма. Зелёный сектор показывает выпавшие осадки, светлый — остаток до нормы.';
-      // Above the norm the two sectors show the normal amount and the excess as shares of the total.
-      ring.style.setProperty('--share', (over ? 10000 / percent : percent ?? 0) + '%');
+      ring.setAttribute('aria-label', percent == null ? 'Осадки за период пока неизвестны' :
+        shortNumber.format(percent) + '% нормы. ' + ring.title);
+      let share = percent ?? 0;
+      if (over) {
+        // Use the two displayed amounts. The source rounds its published percentage independently.
+        share = normal > 0 && total > normal ? 100 * normal / total : 10000 / percent;
+      }
+      ring.style.setProperty('--share', share + '%');
     }
     function showRecords() {
       const key = recordMonth.value;
