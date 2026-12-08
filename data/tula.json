@@ -468,5 +468,3691 @@
       }
     }
   ],
-  "updatedAt": "2026-12-08T11:00:35+00:00"
+  "recordCalendar": {
+    "01": [
+      {
+        "recordLow": {
+          "value": -27.1,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 5.0,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.3,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 6.8,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.2,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 4.5,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.4,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 3.6,
+          "year": "1992"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -23.3,
+          "year": "2024"
+        },
+        "recordHigh": {
+          "value": 2.8,
+          "year": "1992"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -24.6,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 4.0,
+          "year": "1973"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.2,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 4.1,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.9,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 5.1,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.4,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 5.1,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.2,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 5.3,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.9,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 6.6,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.0,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 4.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.7,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 3.6,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.1,
+          "year": "2024"
+        },
+        "recordHigh": {
+          "value": 3.6,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 2.9,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 2.7,
+          "year": "2003"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.2,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 3.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.8,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 4.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -34.3,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 5.6,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.5,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 5.6,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 2.2,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.1,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 2.8,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.8,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 2.7,
+          "year": "1993"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.2,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 2.9,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.8,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 3.3,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.3,
+          "year": "2010"
+        },
+        "recordHigh": {
+          "value": 2.8,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.1,
+          "year": "2010"
+        },
+        "recordHigh": {
+          "value": 4.3,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -24.3,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.9,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 4.3,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.2,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 4.7,
+          "year": "2025"
+        }
+      }
+    ],
+    "02": [
+      {
+        "recordLow": {
+          "value": -27.8,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 4.1,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -36.1,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 3.5,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -33.9,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 3.4,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.2,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 3.4,
+          "year": "2016"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -33.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 5.2,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -33.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 4.3,
+          "year": "1963"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.8,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 3.3,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -34.8,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 3.0,
+          "year": "1974"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.0,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 2.4,
+          "year": "1993"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.8,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 2.3,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 3.5,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.4,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 2.7,
+          "year": "1997"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.6,
+          "year": "2012"
+        },
+        "recordHigh": {
+          "value": 3.2,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1977"
+        },
+        "recordHigh": {
+          "value": 4.0,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1977"
+        },
+        "recordHigh": {
+          "value": 3.6,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.4,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 4.8,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 4.9,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.7,
+          "year": "2011"
+        },
+        "recordHigh": {
+          "value": 4.6,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -31.0,
+          "year": "2011"
+        },
+        "recordHigh": {
+          "value": 4.5,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 5.6,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.2,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 7.3,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -24.0,
+          "year": "2007"
+        },
+        "recordHigh": {
+          "value": 6.0,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.4,
+          "year": "2007"
+        },
+        "recordHigh": {
+          "value": 7.1,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.3,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 4.0,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -24.4,
+          "year": "2005"
+        },
+        "recordHigh": {
+          "value": 5.0,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 5.8,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.4,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 4.4,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.9,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 6.4,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.9,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 5.0,
+          "year": "2000"
+        }
+      }
+    ],
+    "03": [
+      {
+        "recordLow": {
+          "value": -22.7,
+          "year": "2011"
+        },
+        "recordHigh": {
+          "value": 5.9,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.9,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 7.2,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -23.9,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 6.0,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.2,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 9.0,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 10.1,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.2,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 13.9,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.2,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 11.9,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.8,
+          "year": "2013"
+        },
+        "recordHigh": {
+          "value": 14.1,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -23.6,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 14.4,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -24.4,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 11.4,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.2,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 12.5,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 14.0,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.1,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 16.1,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -20.0,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 9.5,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -20.0,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 9.0,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -20.5,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 9.7,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -21.1,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 11.2,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -20.0,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 12.2,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.8,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 13.0,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.8,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 13.9,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.2,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 15.3,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.5,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 16.8,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.1,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 16.7,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.9,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 18.3,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -21.1,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 15.5,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.5,
+          "year": "2013"
+        },
+        "recordHigh": {
+          "value": 16.2,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.2,
+          "year": "2013"
+        },
+        "recordHigh": {
+          "value": 16.8,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.0,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 19.0,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -15.5,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 17.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -11.2,
+          "year": "2001"
+        },
+        "recordHigh": {
+          "value": 19.0,
+          "year": "2024"
+        }
+      }
+    ],
+    "04": [
+      {
+        "recordLow": {
+          "value": -16.1,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 19.7,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -11.1,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 23.3,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -10.5,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 17.2,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -12.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 18.6,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -15.0,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 19.5,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.6,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 17.6,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -7.0,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 21.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.3,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 23.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -7.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 25.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -7.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 25.9,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -8.4,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 25.7,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.1,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 22.0,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.9,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 22.4,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.8,
+          "year": "2025"
+        },
+        "recordHigh": {
+          "value": 21.6,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.7,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 22.2,
+          "year": "2000"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.0,
+          "year": "1971"
+        },
+        "recordHigh": {
+          "value": 21.5,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.2,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 22.0,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.5,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 25.0,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.2,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 25.7,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.6,
+          "year": "2015"
+        },
+        "recordHigh": {
+          "value": 25.5,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.1,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 25.4,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.4,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 26.4,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.4,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 27.0,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.0,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 25.3,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.0,
+          "year": "1971"
+        },
+        "recordHigh": {
+          "value": 25.4,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.0,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 24.9,
+          "year": "2012"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.9,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 24.1,
+          "year": "2000"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.0,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 26.0,
+          "year": "2012"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.3,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 29.0,
+          "year": "2012"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.2,
+          "year": "1961"
+        },
+        "recordHigh": {
+          "value": 25.0,
+          "year": "2009"
+        }
+      }
+    ],
+    "05": [
+      {
+        "recordLow": {
+          "value": -3.0,
+          "year": "2022"
+        },
+        "recordHigh": {
+          "value": 26.7,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.6,
+          "year": "2000"
+        },
+        "recordHigh": {
+          "value": 29.0,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.3,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 28.6,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.9,
+          "year": "2024"
+        },
+        "recordHigh": {
+          "value": 27.2,
+          "year": "1970"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.3,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 27.9,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.3,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 28.6,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.1,
+          "year": "2023"
+        },
+        "recordHigh": {
+          "value": 29.7,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.6,
+          "year": "2023"
+        },
+        "recordHigh": {
+          "value": 29.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.5,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 29.0,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.0,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 29.9,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.9,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 30.4,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.2,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 29.6,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.8,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 29.3,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.6,
+          "year": "2024"
+        },
+        "recordHigh": {
+          "value": 29.8,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.9,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 28.7,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.5,
+          "year": "2004"
+        },
+        "recordHigh": {
+          "value": 31.3,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.2,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 31.0,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 0.0,
+          "year": "1970"
+        },
+        "recordHigh": {
+          "value": 31.4,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.2,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 30.0,
+          "year": "1967"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.5,
+          "year": "2000"
+        },
+        "recordHigh": {
+          "value": 30.2,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 0.0,
+          "year": "1974"
+        },
+        "recordHigh": {
+          "value": 30.5,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.3,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 31.1,
+          "year": "1967"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.1,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 31.0,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.3,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 31.5,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 0.0,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 31.5,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.1,
+          "year": "1970"
+        },
+        "recordHigh": {
+          "value": 29.3,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.1,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 30.0,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.1,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 32.7,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.8,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 33.2,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.0,
+          "year": "2026"
+        },
+        "recordHigh": {
+          "value": 31.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.6,
+          "year": "2026"
+        },
+        "recordHigh": {
+          "value": 33.0,
+          "year": "2007"
+        }
+      }
+    ],
+    "06": [
+      {
+        "recordLow": {
+          "value": 2.8,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 29.4,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.9,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 28.3,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.4,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 30.2,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.3,
+          "year": "2017"
+        },
+        "recordHigh": {
+          "value": 31.7,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.9,
+          "year": "2023"
+        },
+        "recordHigh": {
+          "value": 31.5,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.7,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 33.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.9,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 31.2,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.5,
+          "year": "2008"
+        },
+        "recordHigh": {
+          "value": 31.6,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 31.7,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.8,
+          "year": "2018"
+        },
+        "recordHigh": {
+          "value": 31.2,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 31.1,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.4,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 31.5,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 31.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 33.8,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.5,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 33.8,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.1,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 30.2,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.9,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 30.6,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.9,
+          "year": "2015"
+        },
+        "recordHigh": {
+          "value": 31.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.5,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 30.8,
+          "year": "1991"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.4,
+          "year": "2003"
+        },
+        "recordHigh": {
+          "value": 31.1,
+          "year": "1998"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1970"
+        },
+        "recordHigh": {
+          "value": 30.3,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.6,
+          "year": "2025"
+        },
+        "recordHigh": {
+          "value": 32.9,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.9,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 32.9,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.5,
+          "year": "2025"
+        },
+        "recordHigh": {
+          "value": 33.3,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.1,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 33.7,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.4,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 35.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.1,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 34.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.3,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 32.0,
+          "year": "1991"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.3,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 33.1,
+          "year": "1991"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.6,
+          "year": "2000"
+        },
+        "recordHigh": {
+          "value": 30.7,
+          "year": "2024"
+        }
+      }
+    ],
+    "07": [
+      {
+        "recordLow": {
+          "value": 6.7,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 31.3,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.0,
+          "year": "2022"
+        },
+        "recordHigh": {
+          "value": 31.8,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.7,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 33.3,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.6,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 33.1,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.6,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 31.0,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.8,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 31.3,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.1,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 33.1,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.0,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 34.8,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.3,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 33.9,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 33.8,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 34.1,
+          "year": "1996"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 31.7,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 9.0,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 33.0,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 10.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 33.5,
+          "year": "2009"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.8,
+          "year": "2019"
+        },
+        "recordHigh": {
+          "value": 33.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.4,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 33.4,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.8,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 34.7,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.2,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 34.2,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 32.8,
+          "year": "1970"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 34.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.2,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 35.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.2,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 36.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.5,
+          "year": "2007"
+        },
+        "recordHigh": {
+          "value": 36.7,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.0,
+          "year": "2020"
+        },
+        "recordHigh": {
+          "value": 35.4,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.4,
+          "year": "2020"
+        },
+        "recordHigh": {
+          "value": 37.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.2,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 38.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.9,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 37.4,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.4,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 39.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.6,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 38.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 32.3,
+          "year": "2002"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 33.0,
+          "year": "2014"
+        }
+      }
+    ],
+    "08": [
+      {
+        "recordLow": {
+          "value": 7.5,
+          "year": "2008"
+        },
+        "recordHigh": {
+          "value": 34.3,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.2,
+          "year": "1962"
+        },
+        "recordHigh": {
+          "value": 38.3,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.8,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 38.3,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.0,
+          "year": "2001"
+        },
+        "recordHigh": {
+          "value": 38.1,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.3,
+          "year": "2019"
+        },
+        "recordHigh": {
+          "value": 35.8,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.9,
+          "year": "1962"
+        },
+        "recordHigh": {
+          "value": 39.2,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.2,
+          "year": "2008"
+        },
+        "recordHigh": {
+          "value": 37.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.3,
+          "year": "2008"
+        },
+        "recordHigh": {
+          "value": 36.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 8.0,
+          "year": "1974"
+        },
+        "recordHigh": {
+          "value": 36.6,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.2,
+          "year": "2009"
+        },
+        "recordHigh": {
+          "value": 37.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 36.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 34.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 32.4,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.0,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 32.5,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.0,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 34.9,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 34.3,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.7,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 33.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 6.1,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 35.0,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.3,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 31.3,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 7.0,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 30.8,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.2,
+          "year": "2005"
+        },
+        "recordHigh": {
+          "value": 33.1,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 33.5,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.0,
+          "year": "1974"
+        },
+        "recordHigh": {
+          "value": 33.5,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 5.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 33.1,
+          "year": "2007"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.2,
+          "year": "2015"
+        },
+        "recordHigh": {
+          "value": 32.3,
+          "year": "2022"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 32.4,
+          "year": "2022"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.5,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 32.2,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.2,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 30.2,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 3.9,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 31.1,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.8,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 31.3,
+          "year": "1992"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.1,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 31.6,
+          "year": "1992"
+        }
+      }
+    ],
+    "09": [
+      {
+        "recordLow": {
+          "value": 3.6,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 30.2,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.7,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 29.0,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.3,
+          "year": "2001"
+        },
+        "recordHigh": {
+          "value": 28.3,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 4.4,
+          "year": "2022"
+        },
+        "recordHigh": {
+          "value": 27.8,
+          "year": "1968"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.5,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 27.9,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.6,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 28.4,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.3,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 29.2,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.4,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 28.8,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.6,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 27.9,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.8,
+          "year": "2022"
+        },
+        "recordHigh": {
+          "value": 26.6,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.4,
+          "year": "2004"
+        },
+        "recordHigh": {
+          "value": 26.3,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 2.1,
+          "year": "2007"
+        },
+        "recordHigh": {
+          "value": 27.9,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.3,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 27.6,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.3,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 27.6,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 0.0,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 27.6,
+          "year": "1994"
+        }
+      },
+      {
+        "recordLow": {
+          "value": 1.0,
+          "year": "2006"
+        },
+        "recordHigh": {
+          "value": 27.6,
+          "year": "1994"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 25.7,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.0,
+          "year": "1995"
+        },
+        "recordHigh": {
+          "value": 27.7,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.2,
+          "year": "2005"
+        },
+        "recordHigh": {
+          "value": 26.2,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -0.7,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 26.0,
+          "year": "1975"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 25.5,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 27.7,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -1.8,
+          "year": "2000"
+        },
+        "recordHigh": {
+          "value": 26.2,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 30.0,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.1,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 27.7,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.8,
+          "year": "2019"
+        },
+        "recordHigh": {
+          "value": 27.1,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.8,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 27.0,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -2.8,
+          "year": "1964"
+        },
+        "recordHigh": {
+          "value": 26.1,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.6,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 24.0,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.8,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 23.2,
+          "year": "2007"
+        }
+      }
+    ],
+    "10": [
+      {
+        "recordLow": {
+          "value": -5.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 23.1,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.0,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 23.2,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.4,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 24.3,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.5,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 22.3,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.0,
+          "year": "2010"
+        },
+        "recordHigh": {
+          "value": 23.5,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.0,
+          "year": "1975"
+        },
+        "recordHigh": {
+          "value": 23.6,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.7,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 22.2,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -5.8,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 22.4,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.9,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 21.2,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -3.9,
+          "year": "1961"
+        },
+        "recordHigh": {
+          "value": 18.1,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.4,
+          "year": "2021"
+        },
+        "recordHigh": {
+          "value": 18.2,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -7.2,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 22.8,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.4,
+          "year": "1992"
+        },
+        "recordHigh": {
+          "value": 19.6,
+          "year": "2014"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -8.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 19.1,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -13.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 21.7,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -9.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 18.6,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -4.2,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 19.5,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -6.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 19.7,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -10.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 21.3,
+          "year": "2018"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -12.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 19.8,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -10.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 17.3,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -10.0,
+          "year": "1976"
+        },
+        "recordHigh": {
+          "value": 15.4,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -9.6,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 16.4,
+          "year": "2020"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -9.2,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 16.2,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -12.0,
+          "year": "2014"
+        },
+        "recordHigh": {
+          "value": 13.9,
+          "year": "1964"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -8.9,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 17.6,
+          "year": "2004"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -7.8,
+          "year": "1960"
+        },
+        "recordHigh": {
+          "value": 13.2,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -12.7,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 14.4,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -11.1,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 16.1,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -8.5,
+          "year": "2005"
+        },
+        "recordHigh": {
+          "value": 14.7,
+          "year": "2026"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -11.1,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 14.7,
+          "year": "2023"
+        }
+      }
+    ],
+    "11": [
+      {
+        "recordLow": {
+          "value": -15.0,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 17.8,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -14.1,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 14.2,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -10.4,
+          "year": "1991"
+        },
+        "recordHigh": {
+          "value": 10.2,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -13.9,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 11.8,
+          "year": "2021"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -13.9,
+          "year": "1970"
+        },
+        "recordHigh": {
+          "value": 12.8,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -15.6,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 16.9,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -12.3,
+          "year": "2011"
+        },
+        "recordHigh": {
+          "value": 13.4,
+          "year": "2013"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -13.9,
+          "year": "1966"
+        },
+        "recordHigh": {
+          "value": 11.3,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.2,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 13.5,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.1,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 15.2,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -19.4,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 14.3,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.6,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 11.5,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -14.0,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 10.8,
+          "year": "2022"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.1,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 9.2,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.8,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 14.9,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.4,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 9.8,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.9,
+          "year": "1965"
+        },
+        "recordHigh": {
+          "value": 8.6,
+          "year": "2010"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -17.5,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 10.8,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.0,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 8.8,
+          "year": "1995"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.4,
+          "year": "1993"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "1974"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.2,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 9.6,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.3,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 9.4,
+          "year": "2024"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.0,
+          "year": "2004"
+        },
+        "recordHigh": {
+          "value": 10.8,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -16.8,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 7.8,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -21.5,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 10.0,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -23.0,
+          "year": "1999"
+        },
+        "recordHigh": {
+          "value": 8.9,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -22.8,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 11.1,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -21.1,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 12.2,
+          "year": "1969"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -21.1,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 9.4,
+          "year": "2005"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.0,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 10.3,
+          "year": "2021"
+        }
+      }
+    ],
+    "12": [
+      {
+        "recordLow": {
+          "value": -27.8,
+          "year": "1998"
+        },
+        "recordHigh": {
+          "value": 8.1,
+          "year": "2012"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.3,
+          "year": "2010"
+        },
+        "recordHigh": {
+          "value": 8.5,
+          "year": "2009"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -19.3,
+          "year": "2010"
+        },
+        "recordHigh": {
+          "value": 7.5,
+          "year": "2009"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -18.0,
+          "year": "1973"
+        },
+        "recordHigh": {
+          "value": 6.2,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.9,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 9.3,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -32.2,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 8.5,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 7.2,
+          "year": "2008"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.9,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 7.0,
+          "year": "2006"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -23.9,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 5.6,
+          "year": "2006"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1968"
+        },
+        "recordHigh": {
+          "value": 3.1,
+          "year": "2006"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.8,
+          "year": "1959"
+        },
+        "recordHigh": {
+          "value": 4.8,
+          "year": "2025"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -27.2,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 4.7,
+          "year": "1999"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1963"
+        },
+        "recordHigh": {
+          "value": 3.0,
+          "year": "2000"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.3,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 7.8,
+          "year": "2006"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -33.2,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 8.7,
+          "year": "2006"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.8,
+          "year": "1997"
+        },
+        "recordHigh": {
+          "value": 8.1,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.8,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 3.5,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.9,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 5.2,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.2,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 4.5,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.8,
+          "year": "1994"
+        },
+        "recordHigh": {
+          "value": 8.9,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 7.2,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 6.6,
+          "year": "2019"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "1967"
+        },
+        "recordHigh": {
+          "value": 8.7,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -25.0,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 4.6,
+          "year": "2015"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.3,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 4.0,
+          "year": "2009"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -33.1,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 5.0,
+          "year": "2011"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -29.3,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 5.0,
+          "year": "2011"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -30.0,
+          "year": "2002"
+        },
+        "recordHigh": {
+          "value": 3.9,
+          "year": "2017"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -28.5,
+          "year": "1996"
+        },
+        "recordHigh": {
+          "value": 4.2,
+          "year": "2023"
+        }
+      },
+      {
+        "recordLow": {
+          "value": -26.1,
+          "year": "1969"
+        },
+        "recordHigh": {
+          "value": 2.8,
+          "year": "1970"
+        }
+      }
+    ]
+  },
+  "updatedAt": "2026-12-08T17:32:53+00:00"
 }

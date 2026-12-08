@@ -32,11 +32,12 @@ def observation(value, field):
     return float(value.replace(",", "."))
 
 
-def records(document, panel_id, day_numbers):
+def records(document, panel_id, day_numbers, extra_leap_day):
     labels, values = document.get_element_by_id(panel_id).xpath(".//ul")
     dates = [int(clean(item).split()[0]) for item in labels.xpath("./li")]
     items = values.xpath("./li")
-    if dates != day_numbers or len(items) != len(dates):
+    correct_dates = dates == day_numbers or (extra_leap_day and dates == [*day_numbers, 29])
+    if not correct_dates or len(items) != len(dates):
         raise ValueError(f"Record dates do not match the month in {panel_id}")
     result = []
     for item in items:
@@ -64,18 +65,29 @@ def parse_month(source_html, year, month):
         raise ValueError(f"Unexpected temperature columns: {columns}")
 
     day_numbers = list(range(1, calendar.monthrange(year, month)[1] + 1))
-    lows = records(doc, "profile2", day_numbers)
-    highs = records(doc, "home2", day_numbers)
-    if len(rows[2:]) != len(day_numbers):
+    extra_leap_day = month == 2 and len(day_numbers) == 28
+    lows = records(doc, "profile2", day_numbers, extra_leap_day)
+    highs = records(doc, "home2", day_numbers, extra_leap_day)
+    if len(lows) != len(highs) or any(lo["value"] > hi["value"] for lo, hi in zip(lows, highs)):
+        raise ValueError("Inconsistent daily temperature records")
+    month_records = [{"recordLow": lo, "recordHigh": hi} for lo, hi in zip(lows, highs)]
+    observations = rows[2:]
+    # The source can include an empty February 29 observation in non-leap years.
+    if extra_leap_day and len(observations) == 29:
+        if [clean(cell) for cell in observations[-1].xpath("./td")] != ["29", "", "", "", "", ""]:
+            raise ValueError("Unexpected observations for February 29 in a non-leap year")
+        observations = observations[:-1]
+    if len(observations) != len(day_numbers):
         raise ValueError("Incomplete observation table")
     days = []
-    for num, row, low, high in zip(day_numbers, rows[2:], lows, highs):
+    for num, row, extremes in zip(day_numbers, observations, month_records):
         cells = [clean(cell) for cell in row.xpath("./td")]
-        if len(cells) != 6 or cells[0] != str(num) or low["value"] > high["value"]:
+        if len(cells) != 6 or cells[0] != str(num):
             raise ValueError(f"Unexpected data for day {num}")
         day = {f: observation(v, f) for f, v in zip(FIELDS, cells[1:])}
-        days.append({**day, "recordLow": low, "recordHigh": high})
-    return {"station": STATION, "month": f"{year:04}-{month:02}", "days": days}
+        days.append({**day, **extremes})
+    return {"station": STATION, "month": f"{year:04}-{month:02}", "days": days,
+            "recordCalendar": {f"{month:02}": month_records}}
 
 
 def latest_day(data):
@@ -84,16 +96,22 @@ def latest_day(data):
 
 
 def save(data, path):
+    old = {}
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
         old.pop("updatedAt", None)
-        if data == old:
-            print("No changes to the published data.")
-            return
         if old["month"] > data["month"] or (
             old["month"] == data["month"] and latest_day(data) < latest_day(old)
         ):
             raise ValueError("Source appears older than the published data")
+    calendar_records = old.get("recordCalendar", {}).copy()
+    for month, rows in data["recordCalendar"].items():
+        previous = calendar_records.get(month, [])
+        calendar_records[month] = rows + previous[len(rows):]
+    data = {**data, "recordCalendar": calendar_records}
+    if data == old:
+        print("No changes to the published data.")
+        return
     snapshot = {**data, "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
