@@ -3,7 +3,7 @@ name: Update Tula climate monitor
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 7 * * *'  # 10:00 МСК (UTC+3)
+    - cron: '0 7-9 * * *'  # 10:00, 11:00 и 12:00 МСК
 
 permissions:
   contents: write
@@ -16,21 +16,42 @@ jobs:
   observations:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      SUCCESS_FILE: .github/tula-last-scheduled-success.txt
     steps:
       - uses: actions/checkout@v6
         with:
           ref: main
+      - name: Check for a successful scheduled poll today
+        id: poll
+        run: |
+          day=$(TZ=Europe/Moscow date +%F)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "$SUCCESS_FILE" ]] && grep -Fxq -- "$day" "$SUCCESS_FILE"; then
+            echo "A scheduled poll already succeeded on $day (Moscow). Skipping this slot."
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Read current observations and records
+        if: steps.poll.outputs.needed == 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/tula-env"
           "$RUNNER_TEMP/tula-env/bin/pip" install --disable-pip-version-check --only-binary=:all: lxml==6.1.1
           "$RUNNER_TEMP/tula-env/bin/python" .github/scripts/update_tula.py
-      - name: Publish changed data
+      - name: Publish data and record a successful scheduled poll
+        if: steps.poll.outputs.needed == 'true'
+        env:
+          POLL_DAY: ${{ steps.poll.outputs.day }}
         run: |
-          if git diff --quiet -- data/tula.json; then exit 0; fi
+          git add -- data/tula.json
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            printf '%s\n' "$POLL_DAY" > "$SUCCESS_FILE"
+            git add -- "$SUCCESS_FILE"
+          fi
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data/tula.json
-          git commit -m 'Update weather observations for Tula'
+          git commit -m 'Record successful Tula climate poll'
           git pull --rebase origin main
           git push origin HEAD:main
