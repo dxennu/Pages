@@ -2,8 +2,11 @@
 import calendar
 import json
 import re
+import time
 from datetime import datetime, timezone
+from http.client import IncompleteRead
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -16,6 +19,10 @@ SOURCE = "https://www.pogodaiklimat.ru/monitor.php"
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "tula.json"
 FIELDS = ("min", "mean", "max", "anomaly", "precip")
 NUMBER = r"[+-]?\d+(?:[.,]\d+)?"
+
+
+class WrongMonth(ValueError):
+    """The station page is displaying a different reporting month."""
 
 
 def clean(element):
@@ -71,7 +78,7 @@ def parse_month(source_html, year, month):
     form, = doc.xpath('//form[.//input[@name="id" and @value="27719"]][.//select[@name="month"]]')
     for name, value in (("year", year), ("month", month)):
         if form.xpath(f'.//select[@name="{name}"]/option[@selected]/@value') != [str(value)]:
-            raise ValueError("Source returned a different month")
+            raise WrongMonth("Source returned a different month")
     heading, = doc.xpath("//h1")
     if "в Туле" not in clean(heading):
         raise ValueError("Unexpected station")
@@ -137,10 +144,31 @@ def save(data, path):
     print(f'{data["month"]}: observations through day {latest_day(data)}, records for {len(data["days"])} days.')
 
 
+def fetch_month(year, month):
+    dated = urlencode({"id": STATION, "month": month, "year": year})
+    queries = (dated, urlencode({"id": STATION}), dated)
+    headers = {"User-Agent": "TulaClimateMonitor/1.0 (+https://dxennu.github.io/Pages/climate-monitor.html)"}
+    for attempt, query in enumerate(queries, 1):
+        request = Request(f"{SOURCE}?{query}", headers=headers)
+        print(f"Source request {attempt}/{len(queries)}: {request.full_url}", flush=True)
+        try:
+            with urlopen(request, timeout=60) as response:
+                page = response.read().decode(response.headers.get_content_charset() or "utf-8")
+            data = parse_month(page, year, month)
+            print(f"Source returned {data['month']}, observations through day {latest_day(data)}.", flush=True)
+            return data
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead, WrongMonth) as error:
+            if attempt == len(queries):
+                raise
+            if isinstance(error, HTTPError) and (
+                error.code not in (408, 500, 502, 503, 504) or error.headers.get("Retry-After")
+            ):
+                raise
+            delay = 5 * attempt
+            print(f"{type(error).__name__}: {error}. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+
+
 if __name__ == "__main__":
     today = datetime.now(ZoneInfo("Europe/Moscow")).date()
-    query = urlencode({"id": STATION, "month": today.month, "year": today.year})
-    request = Request(f"{SOURCE}?{query}", headers={"User-Agent": "TulaClimateMonitor/1.0 (+https://dxennu.github.io/Pages/climate-monitor.html)"})
-    with urlopen(request, timeout=40) as response:
-        page = response.read().decode(response.headers.get_content_charset() or "utf-8")
-    save(parse_month(page, today.year, today.month), DATA_FILE)
+    save(fetch_month(today.year, today.month), DATA_FILE)
