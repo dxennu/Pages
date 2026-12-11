@@ -96,10 +96,12 @@ def parse_month(source_html, year, month):
         raise ValueError("Inconsistent daily temperature records")
     month_records = [{"recordLow": lo, "recordHigh": hi} for lo, hi in zip(lows, highs)]
     observations = rows[2:]
-    # The source can include an empty February 29 observation in non-leap years.
+    # The source sometimes prints a February 29 row even in non-leap years,
+    # including a precipitation placeholder. It is not a calendar date.
     if extra_leap_day and len(observations) == 29:
-        if [clean(cell) for cell in observations[-1].xpath("./td")] != ["29", "", "", "", "", ""]:
-            raise ValueError("Unexpected observations for February 29 in a non-leap year")
+        cells = observations[-1].xpath("./td")
+        if len(cells) != 6 or clean(cells[0]) != "29":
+            raise ValueError("Unexpected extra row in February")
         observations = observations[:-1]
     if len(observations) != len(day_numbers):
         raise ValueError("Incomplete observation table")
@@ -144,9 +146,9 @@ def save(data, path):
     print(f'{data["month"]}: observations through day {latest_day(data)}, records for {len(data["days"])} days.')
 
 
-def fetch_month(year, month):
+def fetch_month(year, month, *, current_fallback=True):
     dated = urlencode({"id": STATION, "month": month, "year": year})
-    queries = (dated, urlencode({"id": STATION}), dated)
+    queries = (dated, urlencode({"id": STATION}) if current_fallback else dated, dated)
     headers = {"User-Agent": "TulaClimateMonitor/1.0 (+https://dxennu.github.io/Pages/climate-monitor.html)"}
     for attempt, query in enumerate(queries, 1):
         request = Request(f"{SOURCE}?{query}", headers=headers)

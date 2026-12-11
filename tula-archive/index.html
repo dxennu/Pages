@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f4f2">
+  <title>Архив погоды · Тула</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172f34; background: #f0f4f2 }
+    * { box-sizing: border-box }
+    body, h1, p { margin: 0 }
+    main { max-width: 860px; padding: 28px 20px; margin: auto }
+    a { color: #096769; text-underline-offset: .2em }
+    header { margin: 20px 0 16px; border-bottom: 2px solid #26484a; padding-bottom: 14px }
+    h1 { margin: 3px 0 6px; font-size: clamp(29px, 5vw, 42px); letter-spacing: -.045em; line-height: 1.12 }
+    .station { color: #096769; font-weight: 650 }
+    .note, footer { color: #51666b; font-size: 14px }
+    section { overflow: hidden; background: white; border: 1px solid #d3dedb; border-radius: 12px }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 16px; font-size: 14px }
+    label { display: inline-flex; gap: 7px; align-items: center; font-weight: 600 }
+    select, button { font: inherit; color: #173c3d; background: #f1f6f3; border: 1px solid #bdd0ca; border-radius: 6px; padding: 5px 7px; cursor: pointer }
+    .controls a { margin-left: auto }
+    .frame { overflow-x: auto }
+    table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px }
+    th, td { padding: 3px 12px; border-top: 1px solid #e8eeeb }
+    thead th { background: #f2f6f4; color: #51666b; font-size: 13px }
+    th:first-child { text-align: left }
+    .cold { color: #266d98 } .warm { color: #ae4a32 }
+    #status { padding: 0 16px 12px; color: #51666b }
+    footer { margin-top: 12px }
+    :focus-visible { outline: 2px solid #18788b; outline-offset: -2px }
+    @media (max-width: 540px) { main { padding: 18px 9px } th, td { padding-inline: 5px } .controls { gap: 7px 10px } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="../climate-monitor.html">← Климатический монитор</a></nav>
+    <header>
+      <p class="station">Тула · метеостанция 27719</p>
+      <h1>Архив суточных наблюдений</h1>
+      <p class="note">Полные месячные таблицы за последние 50 завершённых лет.</p>
+    </header>
+    <section aria-label="Наблюдения за выбранный месяц">
+      <div class="controls">
+        <label>Месяц <select id="month"></select></label>
+        <label>Год <select id="year" disabled></select></label>
+        <a id="download" href="01.json">Данные за месяц (JSON)</a>
+      </div>
+      <p id="status" role="status"><span>Загружаем данные…</span> <button type="button" id="retry" hidden>Повторить</button></p>
+      <div class="frame"><table hidden>
+        <thead><tr>
+          <th scope="col">День</th><th scope="col" class="cold">Мин. °C</th><th scope="col">Средняя °C</th>
+          <th scope="col" class="warm">Макс. °C</th><th scope="col">От нормы °C</th><th scope="col">Осадки мм</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+    <footer>Источник данных — сайт «<a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и Климат</a>».</footer>
+  </main>
+  <script>
+    'use strict';
+    const month = document.querySelector('#month'), year = document.querySelector('#year');
+    const table = document.querySelector('table'), status = document.querySelector('#status');
+    const base = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
+      ? 'https://raw.githubusercontent.com/dxennu/Pages/main/tula-archive/' : new URL('./', document.baseURI);
+    const now = new Date();
+    const currentYear = Number(new Intl.DateTimeFormat('en', {year: 'numeric', timeZone: 'Europe/Moscow'}).format(now));
+    const monthName = new Intl.DateTimeFormat('ru', {month: 'long', timeZone: 'UTC'});
+    const decimal = new Intl.NumberFormat('ru', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    let years = {};
+    for (let m = 1; m <= 12; m++) {
+      const label = monthName.format(new Date(Date.UTC(2000, m - 1, 1)));
+      month.add(new Option(label[0].toLocaleUpperCase('ru') + label.slice(1), String(m).padStart(2, '0')));
+    }
+    month.value = new Intl.DateTimeFormat('en', {month: '2-digit', timeZone: 'Europe/Moscow'}).format(now);
+    function showStatus(text, retry = false) {
+      status.firstElementChild.textContent = text;
+      status.hidden = !text;
+      document.querySelector('#retry').hidden = !retry;
+    }
+    function showYear() {
+      const body = table.tBodies[0];
+      body.replaceChildren();
+      years[year.value].forEach((row, i) => {
+        const tr = body.insertRow(), day = document.createElement('th');
+        day.scope = 'row'; day.textContent = i + 1; tr.append(day);
+        for (const key of ['min', 'mean', 'max', 'anomaly', 'precip']) {
+          const value = row[key], cell = tr.insertCell();
+          cell.textContent = value === 'trace' ? 'следы' : decimal.format(value).replace('-', '−');
+          if (key === 'min') cell.className = 'cold';
+          if (key === 'max') cell.className = 'warm';
+        }
+      });
+      table.hidden = false;
+    }
+    let loadNumber = 0;
+    async function loadMonth() {
+      const request = ++loadNumber, selected = month.value, previousYear = year.value;
+      year.disabled = true; year.replaceChildren(); table.hidden = true;
+      showStatus('Загружаем данные…');
+      const url = new URL(selected + '.json', base);
+      document.querySelector('#download').href = url;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(url, {signal: controller.signal, credentials: 'omit'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const file = await response.json();
+        if (request !== loadNumber) return;
+        if (file.station !== '27719' || file.month !== Number(selected)) throw new Error('Unexpected archive');
+        years = file.years;
+        for (const y of Object.keys(years).sort((a, b) => b - a)) {
+          if (Number(y) >= currentYear - 50 && Number(y) < currentYear) year.add(new Option(y, y));
+        }
+        if (!year.length) { showStatus('За этот месяц полных таблиц пока нет.'); return; }
+        if ([...year.options].some(option => option.value === previousYear)) year.value = previousYear;
+        year.disabled = false;
+        showYear(); showStatus('');
+      } catch {
+        if (request === loadNumber) showStatus('Не удалось загрузить данные за месяц.', true);
+      } finally { clearTimeout(timer); }
+    }
+    month.addEventListener('change', loadMonth);
+    year.addEventListener('change', showYear);
+    document.querySelector('#retry').addEventListener('click', loadMonth);
+    loadMonth();
+  </script>
+</body>
+</html>

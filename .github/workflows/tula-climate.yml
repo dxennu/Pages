@@ -49,9 +49,18 @@ jobs:
             printf '%s\n' "$POLL_DAY" > "$SUCCESS_FILE"
             git add -- "$SUCCESS_FILE"
           fi
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Record successful Tula climate poll'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Add newly completed years to the Tula archive
+        if: steps.poll.outputs.needed == 'true'
+        run: |
+          "$RUNNER_TEMP/tula-env/bin/python" .github/scripts/archive_tula.py
+          git add -- tula-archive/*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update the archive of daily observations for Tula'
           git pull --rebase origin main
           git push origin HEAD:main

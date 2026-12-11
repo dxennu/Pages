@@ -55,16 +55,27 @@
     .key { display: inline-block; width: 22px; border-top: 3px solid }
     .key.record { border-top: 2px dashed }
     .key.rain { height: 10px; width: 14px; border: 0; background: var(--rain-bar) }
+    .key.comparison { height: 6px; border-top: 1.5px solid #82a9bf; border-bottom: 1.5px solid #cb9585 }
+    .legend [hidden] { display: none }
     #chart .rain-axis text { fill: var(--rain) }
     #chart .rain-axis line { stroke: var(--rain) }
     #chart .rain-bar { fill: var(--rain-bar) }
     #chart .rain-trace { fill: white; stroke: var(--rain) }
+    #chart .comparison-rain .rain-bar { fill: #d3e6df; stroke: #87afa1; stroke-width: .7 }
+    #chart .comparison-rain .rain-trace { stroke: #87afa1 }
     #chart { display: block; width: 100%; height: clamp(226px, 33vw, 301px) }
     #chart text { fill: var(--muted); font: 12px/1 sans-serif; font-variant-numeric: tabular-nums }
     #chart .grid { stroke: #dee6e3 } #chart .zero { stroke: #96aaa5 }
     #chart .marker { stroke: #607975; stroke-dasharray: 3 4; pointer-events: none }
     .detail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums }
     .detail span span { color: var(--muted) }
+    .compare-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-top: 12px; font-size: 14px }
+    .compare-controls label { font-weight: 600 }
+    .compare-controls select { min-width: 5em }
+    .compare-controls a { margin-left: auto }
+    .compare-controls output, .compare-status { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
+    .compare-status { margin-top: 6px }
+    .compare-status button { color: var(--accent); font: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer }
     .summary-card { padding: 15px; font-variant-numeric: tabular-nums }
     .summary-card h2 { font-size: 20px }
     .summary-card h3 { margin: 0 0 6px; font-size: 14px }
@@ -147,6 +158,7 @@
             <li><i class="key record cold" aria-hidden="true"></i>Рекордный минимум</li>
             <li><i class="key record warm" aria-hidden="true"></i>Рекордный максимум</li>
             <li><i class="key rain" aria-hidden="true"></i>Осадки (правая шкала)</li>
+            <li id="comparison-key" hidden><i class="key comparison" aria-hidden="true"></i><span id="comparison-key-text"></span></li>
           </ul>
           <figure>
             <svg id="chart" role="img" aria-labelledby="plot-heading" aria-describedby="chart-desc"></svg>
@@ -158,6 +170,15 @@
               <span><span>Рекорды</span> <b id="historical"></b></span>
             </figcaption>
           </figure>
+          <div class="compare-controls">
+            <label for="comparison-year">Год для сравнения</label>
+            <select id="comparison-year" autocomplete="off" disabled><option value="" selected>—</option></select>
+            <output id="comparison-reading" for="comparison-year day" aria-label="Наблюдения за выбранный прошлый год" aria-live="off"></output>
+            <a id="archive-link" href="tula-archive/index.html">Архив наблюдений</a>
+          </div>
+          <p class="compare-status" id="comparison-status" role="status" hidden><span></span>
+            <button type="button" id="archive-retry" hidden>Повторить</button>
+          </p>
         </section>
       </div>
       <aside class="side-column" aria-label="Рекорды и сводка по Туле">
@@ -216,6 +237,12 @@
     const byId = id => document.getElementById(id);
     const chart = byId('chart');
     const daySelect = byId('day');
+    const comparisonSelect = byId('comparison-year');
+    const comparisonStatus = byId('comparison-status');
+    const rawArchive = new URL('https://raw.githubusercontent.com/dxennu/Pages/main/tula-archive/');
+    const archiveBase = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
+      ? rawArchive : new URL('tula-archive/', document.baseURI);
+    if (location.protocol === 'file:') byId('archive-link').href = 'https://dxennu.github.io/Pages/tula-archive/';
     const recordMonth = byId('record-month');
     const fields = ['min', 'mean', 'max', 'anomaly', 'precip'];
     const number = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -233,6 +260,9 @@
     let plotWidth = 0;
     let marker;
     let lastAttempt = 0;
+    let archiveMonth = '';
+    let archiveYears = {};
+    let comparisonDays = [];
 
     const monthName = new Intl.DateTimeFormat('ru-RU', {month: 'long', timeZone: 'UTC'});
     for (let month = 1; month <= 12; month++) {
@@ -367,6 +397,48 @@
     function xAt(index) {
       return margin.left + (index + 0.5) * dayWidth();
     }
+    function archiveStatus(message, retry = false) {
+      comparisonStatus.firstElementChild.textContent = message;
+      comparisonStatus.hidden = !message;
+      byId('archive-retry').hidden = !retry;
+    }
+    async function loadArchive(month) {
+      archiveMonth = month;
+      archiveYears = {};
+      comparisonDays = [];
+      comparisonSelect.replaceChildren(new Option('—', '', true, true));
+      comparisonSelect.disabled = true;
+      byId('comparison-key').hidden = true;
+      byId('comparison-reading').textContent = '';
+      archiveStatus('Загружаем список лет…');
+      const monthNumber = month.slice(-2);
+      const currentYear = Number(month.slice(0, 4));
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(new URL(monthNumber + '.json', archiveBase), {signal: controller.signal, credentials: 'omit'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const dataset = await response.json();
+        if (archiveMonth !== month) return;
+        if (dataset.station !== '27719' || dataset.month !== Number(monthNumber) || !dataset.years) {
+          throw new Error('Unexpected archive');
+        }
+        const options = document.createDocumentFragment();
+        for (const year of Object.keys(dataset.years).sort((a, b) => b - a)) {
+          if (!/^\d{4}$/.test(year) || Number(year) >= currentYear || Number(year) < currentYear - 50) continue;
+          const rows = dataset.years[year];
+          if (!Array.isArray(rows) || rows.length !== daysInMonth(year + '-' + monthNumber)) continue;
+          if (!rows.every(row => row && fields.every(key => Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')))) continue;
+          archiveYears[year] = rows;
+          options.append(new Option(year, year));
+        }
+        comparisonSelect.append(options);
+        comparisonSelect.disabled = comparisonSelect.length === 1;
+        archiveStatus(comparisonSelect.disabled ? 'За этот месяц в архиве пока нет наблюдений.' : '');
+      } catch {
+        if (archiveMonth === month) archiveStatus('Не удалось загрузить архив за этот месяц.', true);
+      } finally { clearTimeout(timer); }
+    }
     function showDay(index) {
       selected = index;
       daySelect.selectedIndex = index;
@@ -376,13 +448,17 @@
       byId('day-precip').textContent = rainfall(row.precip);
       const recordText = r => r ? valueText(r.value) + '° (' + r.year + ')' : '—';
       byId('historical').textContent = recordText(row.recordLow) + ' / ' + recordText(row.recordHigh);
+      const past = comparisonDays[index];
+      byId('comparison-reading').textContent = !comparisonSelect.value ? '' : past
+        ? 'Мин. ' + temperature(past.min) + ' · макс. ' + temperature(past.max) + ' · осадки ' + rainfall(past.precip)
+        : 'За этот день наблюдений нет';
       if (marker) {
         marker.setAttribute('x1', xAt(index));
         marker.setAttribute('x2', xAt(index));
       }
     }
     function drawRain(height) {
-      const amounts = data.days.map(row => row.precip).filter(Number.isFinite);
+      const amounts = [...data.days, ...comparisonDays].map(row => row?.precip).filter(Number.isFinite);
       const peak = Math.max(1, ...amounts);
       const roughStep = peak / 4;
       const magnitude = 10 ** Math.floor(Math.log10(roughStep));
@@ -400,19 +476,28 @@
         axis.append(svg('line', {x1: right, x2: right + 4, y1: y, y2: y}));
         axis.append(svg('text', {x: right + 7, y: y + 4}, shortNumber.format(mm)));
       }
-      const bars = svg('g', {'data-series': 'precip'});
-      const width = Math.min(20, dayWidth() * 0.66);
-      data.days.forEach((row, i) => {
-        const amount = row.precip;
-        if (!Number.isFinite(amount) && amount !== 'trace') return;
-        const x = xAt(i);
-        const bar = amount === 'trace' ? svg('circle', {cx: x, cy: baseline, r: 2, class: 'rain-trace'}) :
-          svg('rect', {x: x - width / 2, y: baseline - amount * pixelsPerMm,
-            width, height: amount * pixelsPerMm, class: 'rain-bar'});
-        bar.append(svg('title', {}, dayFormat.format(dateOf(i)) + ' · ' + rainfall(amount)));
-        bars.append(bar);
-      });
-      chart.append(bars, axis);
+      const space = Math.min(20, dayWidth() * 0.66);
+      function drawBars(rows, series, year, width, offset) {
+        const bars = svg('g', {'data-series': series, class: series === 'comparison-precip' ? 'comparison-rain' : 'current-rain'});
+        rows.forEach((row, i) => {
+          const amount = row?.precip;
+          if (!Number.isFinite(amount) && amount !== 'trace') return;
+          const x = xAt(i) + offset;
+          const bar = amount === 'trace' ? svg('circle', {cx: x, cy: baseline, r: Math.min(2, width / 2), class: 'rain-trace'}) :
+            svg('rect', {x: x - width / 2, y: baseline - amount * pixelsPerMm,
+              width, height: amount * pixelsPerMm, class: 'rain-bar'});
+          bar.append(svg('title', {}, dayFormat.format(dateOf(i)) + ' ' + year + ' · ' + rainfall(amount)));
+          bars.append(bar);
+        });
+        chart.append(bars);
+      }
+      if (comparisonDays.length) {
+        drawBars(comparisonDays, 'comparison-precip', comparisonSelect.value, space * 0.32, space * 0.34);
+        drawBars(data.days, 'precip', data.month.slice(0, 4), space * 0.56, -space * 0.22);
+      } else {
+        drawBars(data.days, 'precip', data.month.slice(0, 4), space, 0);
+      }
+      chart.append(axis);
     }
     function drawChart() {
       const box = chart.getBoundingClientRect();
@@ -422,7 +507,7 @@
       chart.setAttribute('viewBox', '0 0 ' + plotWidth + ' ' + h);
       chart.replaceChildren();
       marker = null;
-      const samples = data.days.flatMap(r => [r.min, r.max, r.recordLow?.value, r.recordHigh?.value]).filter(Number.isFinite);
+      const samples = [...data.days, ...comparisonDays].flatMap(r => [r?.min, r?.max, r?.recordLow?.value, r?.recordHigh?.value]).filter(Number.isFinite);
       if (!samples.length) {
         chart.append(svg('text', {x: '50%', y: '50%', 'text-anchor': 'middle'}, 'Данных за этот месяц пока нет'));
         return;
@@ -443,21 +528,25 @@
       for (const day of labels) chart.append(svg('text', {x: xAt(day - 1), y: h - 5, 'text-anchor': 'middle'}, day));
       marker = svg('line', {x1: xAt(selected), x2: xAt(selected), y1: margin.top, y2: h - margin.bottom, class: 'marker'});
       chart.append(marker);
-      for (const [key, color, isRecord] of [
-        ['recordLow','#427e9e',true], ['recordHigh','#b36853',true], ['min','#266d98',false], ['max','#ae4a32',false]
+      for (const [key, color, kind, rows] of [
+        ['min','#82a9bf','comparison',comparisonDays], ['max','#cb9585','comparison',comparisonDays],
+        ['recordLow','#427e9e','record',data.days], ['recordHigh','#b36853','record',data.days],
+        ['min','#266d98','current',data.days], ['max','#ae4a32','current',data.days]
       ]) {
-        const line = svg('path', {fill: 'none', stroke: color, 'stroke-width': isRecord ? 1.5 : 2.6, 'stroke-linejoin': 'round'});
+        if (!rows.length) continue;
+        const isRecord = kind === 'record', isPast = kind === 'comparison';
+        const line = svg('path', {fill: 'none', stroke: color, 'stroke-width': isPast ? 1.3 : isRecord ? 1.5 : 2.6, 'stroke-linejoin': 'round'});
         if (isRecord) line.setAttribute('stroke-dasharray', '4 4');
-        const group = svg('g', {'data-series': key});
+        const group = svg('g', {'data-series': isPast ? 'comparison-' + key : key});
         group.append(line);
         let path = '', next = 'M';
-        data.days.forEach((row, i) => {
-          const v = isRecord ? row[key]?.value : row[key];
+        rows.forEach((row, i) => {
+          const v = isRecord ? row[key]?.value : row?.[key];
           if (!Number.isFinite(v)) { next = 'M'; return; }
           const x = xAt(i), y = yAt(v);
           path += next + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
           next = 'L';
-          group.append(svg('circle', {cx: x, cy: y, r: isRecord ? 2 : 3.2, fill: isRecord ? 'white' : color, stroke: color}));
+          group.append(svg('circle', {cx: x, cy: y, r: isPast ? 1.2 : isRecord ? 2 : 3.2, fill: isRecord ? 'white' : color, stroke: color}));
         });
         line.setAttribute('d', path);
         chart.append(group);
@@ -470,6 +559,7 @@
       }
       if (snapshot.recordCalendar) recordCalendar = snapshot.recordCalendar;
       data = snapshot;
+      if (archiveMonth !== data.month) loadArchive(data.month);
       const month = monthFormat.format(dateOf(0));
       byId('month').textContent = month[0].toLocaleUpperCase('ru') + month.slice(1);
       let latest = -1;
@@ -511,6 +601,15 @@
     chart.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pickAt(event); });
     chart.addEventListener('click', pickAt);
     daySelect.addEventListener('change', () => { picked = true; showDay(daySelect.selectedIndex); });
+    comparisonSelect.addEventListener('change', () => {
+      const year = comparisonSelect.value;
+      comparisonDays = (archiveYears[year] ?? []).slice(0, data.days.length);
+      byId('comparison-key').hidden = !year;
+      byId('comparison-key-text').textContent = year ? year + ' · тонкие линии и узкие столбики' : '';
+      drawChart();
+      showDay(selected);
+    });
+    byId('archive-retry').addEventListener('click', () => loadArchive(data.month));
     recordMonth.addEventListener('change', showRecords);
     function notice(message) {
       byId('notice').textContent = message;
