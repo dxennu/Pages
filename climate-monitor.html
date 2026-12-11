@@ -72,7 +72,6 @@
     .compare-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-top: 12px; font-size: 14px }
     .compare-controls label { font-weight: 600 }
     .compare-controls select { min-width: 5em }
-    .compare-controls a { margin-left: auto }
     .compare-controls output, .compare-status { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
     .compare-status { margin-top: 6px }
     .compare-status button { color: var(--accent); font: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer }
@@ -174,7 +173,6 @@
             <label for="comparison-year">Год для сравнения</label>
             <select id="comparison-year" autocomplete="off" disabled><option value="" selected>—</option></select>
             <output id="comparison-reading" for="comparison-year day" aria-label="Наблюдения за выбранный прошлый год" aria-live="off"></output>
-            <a id="archive-link" href="tula-archive/index.html">Архив наблюдений</a>
           </div>
           <p class="compare-status" id="comparison-status" role="status" hidden><span></span>
             <button type="button" id="archive-retry" hidden>Повторить</button>
@@ -239,10 +237,8 @@
     const daySelect = byId('day');
     const comparisonSelect = byId('comparison-year');
     const comparisonStatus = byId('comparison-status');
-    const rawArchive = new URL('https://raw.githubusercontent.com/dxennu/Pages/main/tula-archive/');
-    const archiveBase = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
-      ? rawArchive : new URL('tula-archive/', document.baseURI);
-    if (location.protocol === 'file:') byId('archive-link').href = 'https://dxennu.github.io/Pages/tula-archive/';
+    const archiveURL = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
+      ? new URL('tula-archive.json', DATA_URL) : new URL('data/tula-archive.json', document.baseURI);
     const recordMonth = byId('record-month');
     const fields = ['min', 'mean', 'max', 'anomaly', 'precip'];
     const number = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -416,17 +412,16 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
       try {
-        const response = await fetch(new URL(monthNumber + '.json', archiveBase), {signal: controller.signal, credentials: 'omit'});
+        const response = await fetch(archiveURL, {signal: controller.signal, credentials: 'omit'});
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const dataset = await response.json();
         if (archiveMonth !== month) return;
-        if (dataset.station !== '27719' || dataset.month !== Number(monthNumber) || !dataset.years) {
+        if (dataset.station !== '27719' || !dataset.months || typeof dataset.months !== 'object' || Array.isArray(dataset.months)) {
           throw new Error('Unexpected archive');
         }
         const options = document.createDocumentFragment();
-        for (const year of Object.keys(dataset.years).sort((a, b) => b - a)) {
-          if (!/^\d{4}$/.test(year) || Number(year) >= currentYear || Number(year) < currentYear - 50) continue;
-          const rows = dataset.years[year];
+        for (let year = currentYear - 1; year >= currentYear - 50; year--) {
+          const rows = dataset.months[year + '-' + monthNumber];
           if (!Array.isArray(rows) || rows.length !== daysInMonth(year + '-' + monthNumber)) continue;
           if (!rows.every(row => row && fields.every(key => Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')))) continue;
           archiveYears[year] = rows;

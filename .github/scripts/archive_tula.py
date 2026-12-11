@@ -9,20 +9,20 @@ from zoneinfo import ZoneInfo
 from update_tula import FIELDS, SOURCE, STATION, fetch_month
 
 
-ARCHIVE = Path(__file__).resolve().parents[2] / "tula-archive"
+ARCHIVE = Path(__file__).resolve().parents[2] / "data" / "tula-archive.json"
 YEARS_BACK = 50
 
 
-def save_month(path, month, first_year, checked_through, years):
-    # One line per year keeps the data files compact and later commits readable.
+def save_archive(path, checked, months):
+    # One line per YYYY-MM keeps observations compact and changes easy to review.
     entries = []
-    for year, rows in sorted(years.items()):
+    for period, rows in sorted(months.items()):
         values = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-        entries.append(f'    "{year}": {values}')
+        entries.append(f'    {json.dumps(period)}: {values}')
     with NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as out:
-        out.write(f'{{\n  "station": "{STATION}",\n  "month": {month},\n')
+        out.write(f'{{\n  "station": "{STATION}",\n')
         out.write(f'  "source": "{SOURCE}?id={STATION}",\n')
-        out.write(f'  "checkedFrom": {first_year},\n  "checkedThrough": {checked_through},\n  "years": {{\n')
+        out.write(f'  "checked": {json.dumps(checked, sort_keys=True)},\n  "months": {{\n')
         out.write(",\n".join(entries))
         out.write("\n  }\n}\n")
     temporary = Path(out.name)
@@ -30,33 +30,39 @@ def save_month(path, month, first_year, checked_through, years):
     temporary.replace(path)
 
 
-def update_archive(today, folder=ARCHIVE):
-    folder.mkdir(exist_ok=True, parents=True)
+def update_archive(today, path=ARCHIVE):
+    path.parent.mkdir(exist_ok=True, parents=True)
     first_year = today.year - YEARS_BACK
     last_year = today.year - 1
+    checked, months = {}, {}
+    if path.exists():
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if saved["station"] != STATION:
+            raise ValueError(f"Unexpected station in {path}")
+        checked = saved["checked"]
+        months = {period: rows for period, rows in saved["months"].items() if first_year <= int(period[:4]) <= last_year}
     for offset in range(12):
         month = (today.month - 1 + offset) % 12 + 1
-        path = folder / f"{month:02}.json"
-        years = {}
-        checked = first_year - 1
-        if path.exists():
-            saved = json.loads(path.read_text(encoding="utf-8"))
-            if saved["station"] != STATION or saved["month"] != month:
-                raise ValueError(f"Unexpected station or month in {path}")
-            if saved["checkedFrom"] <= first_year:
-                checked = max(checked, saved["checkedThrough"])
-                years = {y: rows for y, rows in saved["years"].items() if first_year <= int(y) <= last_year}
-        for year in range(checked + 1, last_year + 1):
+        key = f"{month:02}"
+        next_year = first_year
+        covered = checked.get(key)
+        if covered and covered["from"] <= first_year:
+            next_year = max(first_year, covered["through"] + 1)
+        for year in range(next_year, last_year + 1):
             data = fetch_month(year, month, current_fallback=False)
             rows = [{field: day[field] for field in FIELDS} for day in data["days"]]
+            period = f"{year}-{key}"
             if all(all(value is not None for value in row.values()) for row in rows):
-                years[str(year)] = rows
+                months[period] = rows
             elif year == last_year and month == 12 and today.month == 1:
                 # The last observation of December can arrive after the first January poll.
                 # Leave this month pending so the next successful poll can pick it up.
                 continue
+            else:
+                months.pop(period, None)
             # Only a successfully read and validated table advances the checkpoint.
-            save_month(path, month, first_year, year, years)
+            checked[key] = {"from": first_year, "through": year}
+            save_archive(path, checked, months)
             time.sleep(0.35)
 
 
