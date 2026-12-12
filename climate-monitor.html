@@ -16,21 +16,28 @@
     }
     * { box-sizing: border-box }
     body, h1, h2, p, figure { margin: 0 }
-    main { max-width: 1280px; margin: auto; padding: 28px 22px 24px }
+    main { max-width: 1600px; margin: auto; padding: 28px 22px 24px }
     .mast { border-bottom: 2px solid #26484a; padding-bottom: 14px; margin-bottom: 16px }
     .station { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 13px }
     .town { font-weight: 720; font-size: 17px; color: var(--accent) }
     h1 { margin-top: 3px; font-size: clamp(29px, 4.7vw, 45px); letter-spacing: -.05em; line-height: 1.12 }
     h2 { font-size: clamp(19px, 2.8vw, 24px); letter-spacing: -.035em; line-height: 1.2 }
     .card { background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
-    .monitor-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(285px, 26vw, 330px); gap: 16px; align-items: start }
-    .month-column, .side-column { display: grid; align-content: start; min-width: 0; gap: 16px }
-    .observations-card { width: min(100%, 522px); min-width: 0; justify-self: start }
-    .record-card .section-head { align-items: center; padding: 16px 14px; gap: 8px }
-    .record-card h2 { font-size: 20px }
+    .monitor-layout {
+      display: grid; align-items: start; gap: 16px;
+      grid-template-columns: minmax(375px, .61fr) minmax(0, 1fr) clamp(224px, 16.5%, 252px);
+      grid-template-areas: "observations chart records";
+    }
+    .observations-card { grid-area: observations; width: min(100%, 522px); min-width: 0 }
+    .chart-column { grid-area: chart; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0 }
+    .record-card { grid-area: records; min-width: 0 }
+    .record-card .section-head { align-items: center; padding: 14px 12px 10px; gap: 5px 8px }
+    .record-card h2 { font-size: 18px }
     .record-card select { font-size: 14px }
-    .record-table { border-top: 1px solid var(--line) }
-    .record-table td small { display: inline-block; color: var(--muted); font-size: 12px }
+    .record-table { table-layout: fixed; border-top: 1px solid var(--line) }
+    .record-table th:first-child { width: 17% }
+    .record-table td { white-space: normal }
+    .record-table td small { display: inline-block; max-width: 100%; overflow-wrap: anywhere; color: var(--muted); font-size: 12px }
     .section-head { padding: 17px 20px 14px; display: flex; align-items: end; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap }
     .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px }
     .coverage { font-size: 14px; color: var(--accent); font-weight: 550 }
@@ -39,8 +46,8 @@
     thead th { position: sticky; top: 0; z-index: 1; background: #f2f6f4; border-bottom-color: var(--line); font-size: 13px; font-weight: 600; color: var(--muted) }
     thead small { font-size: inherit; font-weight: 400 }
     tbody td, tbody th { font-size: 15px }
-    .record-table :is(th, td) { padding: 0 9px; font-size: 13px; line-height: 1.15 }
-    .record-table thead th { padding-block: 5px }
+    .record-table :is(th, td) { padding: 0 6px; font-size: 13px; line-height: 1.15 }
+    .record-table thead th { padding: 5px 4px; font-size: 12px; white-space: normal }
     tbody tr:last-child > * { border-bottom: 0 }
     th:first-child { text-align: left }
     tbody th { font-weight: 550 }
@@ -59,7 +66,7 @@
     .table-frame :is(.mean, .near-normal) { color: #006600 }
     .table-frame :is(.max, .above-normal) { color: #ff0000 }
     .plot-card {
-      padding: 17px 20px 15px;
+      padding: 17px 14px 15px;
       --current-min: #3333cc; --current-mean: #006600; --current-max: #ef2020;
       --normal-min: #3985cf; --normal-mean: #3fa673; --normal-max: #e78383;
       --comparison-min: #949cc9; --comparison-mean: #90b49a; --comparison-max: #cd9999;
@@ -102,11 +109,12 @@
     .compare-controls output, .compare-status { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
     .compare-status { margin-top: 6px }
     .compare-status button { color: var(--accent); font: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer }
-    .summary-card { padding: 15px; font-variant-numeric: tabular-nums }
+    .summary-card { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 15px; font-variant-numeric: tabular-nums }
+    .summary-card > h2, .summary-period { flex-basis: 100% }
     .summary-card h2 { font-size: 20px }
     .summary-card h3 { margin: 0 0 6px; font-size: 14px }
     .summary-period, .extreme-date { color: var(--muted); font-size: 12px }
-    .summary-part { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
+    .summary-part { flex: 1 1 230px; min-width: 0; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
     .summary-value { display: block; font-size: 23px; font-weight: 650; letter-spacing: -.035em; line-height: 1.15 }
     .summary-facts { margin: 7px 0 0; font-size: 13px }
     .summary-facts div { display: flex; justify-content: space-between; gap: 6px }
@@ -132,8 +140,15 @@
     :focus-visible { outline: 2px solid #18788b; outline-offset: -2px }
     .notice { margin: 0 0 12px; color: #805c28; font-size: 14px }
     .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
-    @media (max-width: 860px) {
-      .monitor-layout { grid-template-columns: minmax(0, 1fr) }
+    @media (max-width: 1199px) {
+      .monitor-layout {
+        grid-template-columns: minmax(375px, .82fr) minmax(0, 1fr);
+        grid-template-areas: "observations chart" "records chart";
+      }
+    }
+    @media (max-width: 899px) {
+      .monitor-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "observations" "chart" "records" }
+      .record-card { width: min(100%, 522px) }
       .record-table tbody :is(th, td) { padding-block: 1px; font-size: 14px }
     }
     @media (max-width: 630px) {
@@ -158,35 +173,35 @@
     <p id="notice" class="notice" role="status" hidden></p>
     <noscript>Для просмотра таблицы и графика включите JavaScript.</noscript>
     <div class="monitor-layout">
-      <div class="month-column">
-        <section class="card observations-card" aria-labelledby="month">
-          <div class="section-head">
-            <div><p class="eyebrow">Суточные наблюдения</p><h2 id="month">Текущий месяц</h2></div>
-            <p id="coverage" class="coverage"></p>
-          </div>
-          <div class="table-frame" tabindex="0" role="region" aria-label="Таблица погоды за месяц">
-            <table>
-              <caption class="sr">Наблюдения метеостанции Тула по дням месяца</caption>
-              <colgroup><col class="day-column"></colgroup>
-              <colgroup span="4"></colgroup>
-              <colgroup><col class="rain-column"></colgroup>
-              <thead>
-                <tr>
-                  <th scope="col" rowspan="2">День</th>
-                  <th scope="colgroup" colspan="4">Температура воздуха, °C</th>
-                  <th scope="col" rowspan="2">Осадки, мм</th>
-                </tr>
-                <tr>
-                  <th scope="col" class="min">Минимум</th>
-                  <th scope="col" class="mean">Средняя</th>
-                  <th scope="col" class="max">Максимум</th>
-                  <th scope="col">От нормы</th>
-                </tr>
-              </thead>
-              <tbody id="rows"></tbody>
-            </table>
-          </div>
-        </section>
+      <section class="card observations-card" aria-labelledby="month">
+        <div class="section-head">
+          <div><p class="eyebrow">Суточные наблюдения</p><h2 id="month">Текущий месяц</h2></div>
+          <p id="coverage" class="coverage"></p>
+        </div>
+        <div class="table-frame" tabindex="0" role="region" aria-label="Таблица погоды за месяц">
+          <table>
+            <caption class="sr">Наблюдения метеостанции Тула по дням месяца</caption>
+            <colgroup><col class="day-column"></colgroup>
+            <colgroup span="4"></colgroup>
+            <colgroup><col class="rain-column"></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">День</th>
+                <th scope="colgroup" colspan="4">Температура воздуха, °C</th>
+                <th scope="col" rowspan="2">Осадки, мм</th>
+              </tr>
+              <tr>
+                <th scope="col" class="min">Минимум</th>
+                <th scope="col" class="mean">Средняя</th>
+                <th scope="col" class="max">Максимум</th>
+                <th scope="col">От нормы</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="chart-column">
         <section class="card plot-card" aria-labelledby="plot-heading">
           <h2 id="plot-heading">Температура и осадки по дням</h2>
           <ul class="legend" aria-label="Обозначения графика">
@@ -224,21 +239,6 @@
             <button type="button" id="archive-retry" hidden>Повторить</button>
           </p>
         </section>
-      </div>
-      <aside class="side-column" aria-label="Рекорды и сводка по Туле">
-        <section class="card record-card" aria-labelledby="record-heading">
-          <div class="section-head">
-            <h2 id="record-heading">Рекорды по дням</h2>
-            <select id="record-month" aria-label="Месяц температурных рекордов"></select>
-          </div>
-          <table class="record-table">
-            <caption class="sr">Абсолютный минимум и максимум температуры в Туле для каждого дня. В скобках указан год рекорда.</caption>
-            <thead><tr>
-              <th scope="col">День</th><th scope="col" class="cold">Минимум °C</th><th scope="col" class="warm">Максимум °C</th>
-            </tr></thead>
-            <tbody id="record-rows"></tbody>
-          </table>
-        </section>
         <section class="card summary-card" aria-labelledby="summary-heading">
           <h2 id="summary-heading">Сводка за месяц</h2>
           <p class="summary-period" id="summary-period"></p>
@@ -266,6 +266,19 @@
             </div>
           </div>
         </section>
+      </div>
+      <aside class="card record-card" aria-labelledby="record-heading">
+        <div class="section-head">
+          <h2 id="record-heading">Рекорды по дням</h2>
+          <select id="record-month" aria-label="Месяц температурных рекордов"></select>
+        </div>
+        <table class="record-table">
+          <caption class="sr">Абсолютный минимум и максимум температуры в Туле для каждого дня. В скобках указан год рекорда.</caption>
+          <thead><tr>
+            <th scope="col">День</th><th scope="col" class="cold">Минимум °C</th><th scope="col" class="warm">Максимум °C</th>
+          </tr></thead>
+          <tbody id="record-rows"></tbody>
+        </table>
       </aside>
     </div>
     <footer>
