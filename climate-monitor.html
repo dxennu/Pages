@@ -58,13 +58,22 @@
     .table-frame :is(.min, .precip, .below-normal) { color: #3333cc }
     .table-frame :is(.mean, .near-normal) { color: #006600 }
     .table-frame :is(.max, .above-normal) { color: #ff0000 }
-    .plot-card { padding: 17px 20px 15px }
-    .legend { display: flex; flex-wrap: wrap; gap: 5px 20px; padding: 0; margin: 12px 0 2px; list-style: none }
+    .plot-card {
+      padding: 17px 20px 15px;
+      --current-min: #3333cc; --current-mean: #006600; --current-max: #ef2020;
+      --normal-min: #3985cf; --normal-mean: #3fa673; --normal-max: #e78383;
+      --comparison-min: #949cc9; --comparison-mean: #90b49a; --comparison-max: #cd9999;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 5px 18px; padding: 0; margin: 12px 0 9px; list-style: none }
     .legend li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px }
     .key { display: inline-block; width: 22px; border-top: 3px solid }
-    .key.record { border-top: 2px dashed }
+    .key.min { color: var(--current-min) } .key.mean { color: var(--current-mean) } .key.max { color: var(--current-max) }
+    .key.normals { height: 7px; border-top: 1px solid var(--normal-max); border-bottom: 1px solid var(--normal-min); background: linear-gradient(var(--normal-mean), var(--normal-mean)) center / 100% 1px no-repeat }
+    .key.records { display: inline-flex; align-items: center; justify-content: space-evenly; border: 0 }
+    .key.records::before, .key.records::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--current-min) }
+    .key.records::after { background: var(--current-max) }
     .key.rain { height: 10px; width: 14px; border: 0; background: var(--rain-bar) }
-    .key.comparison { height: 6px; border-top: 1.5px solid #82a9bf; border-bottom: 1.5px solid #cb9585 }
+    .key.comparison { border-top: 2px dashed #919ba7 }
     .legend [hidden] { display: none }
     #chart .rain-axis text { fill: var(--rain) }
     #chart .rain-axis line { stroke: var(--rain) }
@@ -72,12 +81,21 @@
     #chart .rain-trace { fill: white; stroke: var(--rain) }
     #chart .comparison-rain .rain-bar { fill: #d3e6df; stroke: #87afa1; stroke-width: .7 }
     #chart .comparison-rain .rain-trace { stroke: #87afa1 }
-    #chart { display: block; width: 100%; height: clamp(226px, 33vw, 301px) }
-    #chart text { fill: var(--muted); font: 12px/1 sans-serif; font-variant-numeric: tabular-nums }
-    #chart .grid { stroke: #dee6e3 } #chart .zero { stroke: #96aaa5 }
+    #chart { display: block; width: 100%; aspect-ratio: 1.9; min-height: 235px; max-height: 435px; background: #eaf4f6; border-radius: 4px }
+    #chart text { fill: #394a50; font: 12px/1 Arial, sans-serif; font-variant-numeric: tabular-nums }
+    #chart .plot-area { fill: white; stroke: #9cabb0 }
+    #chart .grid { stroke: #cbd1d3 } #chart .zero, #chart .day-tick { stroke: #89979c }
+    #chart .temperatures path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round }
+    #chart .current path { stroke-width: 2.6 }
+    #chart .normal path { stroke-width: 1.25 }
+    #chart .comparison path { stroke-width: 1.4; stroke-dasharray: 4 3 }
     #chart .marker { stroke: #607975; stroke-dasharray: 3 4; pointer-events: none }
-    .detail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums }
+    .detail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; padding-top: 10px; font-size: 14px; font-variant-numeric: tabular-nums }
     .detail span span { color: var(--muted) }
+    .day-temperatures { display: flex; flex-wrap: wrap; gap: 3px 20px; width: 100% }
+    .norm-source { margin-top: 8px; color: var(--muted); font-size: 13px }
+    .norm-source summary { cursor: pointer; width: fit-content }
+    .norm-source p { margin-top: 4px; max-width: 70ch }
     .compare-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-top: 12px; font-size: 14px }
     .compare-controls label { font-weight: 600 }
     .compare-controls select { min-width: 5em }
@@ -172,23 +190,31 @@
         <section class="card plot-card" aria-labelledby="plot-heading">
           <h2 id="plot-heading">Температура и осадки по дням</h2>
           <ul class="legend" aria-label="Обозначения графика">
-            <li><i class="key cold" aria-hidden="true"></i>Минимум</li>
-            <li><i class="key warm" aria-hidden="true"></i>Максимум</li>
-            <li><i class="key record cold" aria-hidden="true"></i>Рекордный минимум</li>
-            <li><i class="key record warm" aria-hidden="true"></i>Рекордный максимум</li>
+            <li><i class="key min" aria-hidden="true"></i>Минимум</li>
+            <li><i class="key mean" aria-hidden="true"></i>Средняя</li>
+            <li><i class="key max" aria-hidden="true"></i>Максимум</li>
+            <li><i class="key normals" aria-hidden="true"></i>Климатические нормы</li>
+            <li><i class="key records" aria-hidden="true"></i>Суточные рекорды</li>
             <li><i class="key rain" aria-hidden="true"></i>Осадки (правая шкала)</li>
             <li id="comparison-key" hidden><i class="key comparison" aria-hidden="true"></i><span id="comparison-key-text"></span></li>
           </ul>
           <figure>
             <svg id="chart" role="img" aria-labelledby="plot-heading" aria-describedby="chart-desc"></svg>
-            <p id="chart-desc" class="sr">Слева — температура в градусах Цельсия, справа — суточные осадки в миллиметрах. Столбики показывают измеренные осадки, полый кружок у нуля обозначает следы. Точные значения доступны при выборе дня.</p>
+            <p id="chart-desc" class="sr">Слева температура в градусах Цельсия. Синие линии показывают минимум, зелёные — среднюю, красные — максимум за метеосутки. Толстые линии показывают наблюдения, тонкие — нормы. Синие и красные точки отмечают абсолютные рекорды для каждой даты. Справа шкала суточных осадков в миллиметрах. Полый кружок у нуля обозначает следы осадков. Выберите день, чтобы прочитать значения.</p>
             <figcaption class="detail">
               <select id="day" aria-label="День для сравнения температур"></select>
-              <span><span>Наблюдения</span> <b id="actual"></b></span>
               <span><span>Осадки</span> <b id="day-precip"></b></span>
               <span><span>Рекорды</span> <b id="historical"></b></span>
+              <div class="day-temperatures">
+                <span><span>Наблюдения</span> <b id="actual"></b></span>
+                <span><span>Норма</span> <b id="day-normal"></b></span>
+              </div>
             </figcaption>
           </figure>
+          <details class="norm-source">
+            <summary>Как получены нормы</summary>
+            <p>Тонкие линии показывают многолетние нормы для каждого календарного дня. Средняя норма равна фактической среднесуточной температуре минус опубликованное отклонение. Нормы минимума и максимума сняты с тонких линий на графиках Тулы за 2024 и 2025 годы. Эти два значения отмечены знаком ≈, точность считывания около 0,2 °C. <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">График и таблица источника</a>.</p>
+          </details>
           <div class="compare-controls">
             <label for="comparison-year">Год для сравнения</label>
             <select id="comparison-year" autocomplete="off" disabled><option value="" selected>—</option></select>
@@ -247,11 +273,76 @@
       <span>Источник данных — <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
     </footer>
   </main>
+  <script id="daily-normals" type="application/json">
+    {
+      "01": {
+        "min": [-8.9, -9.1, -9.1, -9.1, -9.2, -9.2, -9.4, -9.4, -9.4, -9.5, -9.5, -9.6, -9.6, -9.6, -9.6, -9.8, -9.8, -9.9, -9.9, -9.9, -10.1, -10.1, -10.1, -10.1, -10.1, -10.1, -10.1, -10.2, -10.2, -10.2, -10.2],
+        "mean": [-6.3, -6.3, -6.4, -6.4, -6.5, -6.5, -6.6, -6.6, -6.7, -6.7, -6.7, -6.8, -6.8, -6.9, -6.9, -6.9, -7.0, -7.0, -7.0, -7.1, -7.1, -7.1, -7.2, -7.2, -7.2, -7.3, -7.3, -7.3, -7.3, -7.4, -7.4],
+        "max": [-3.8, -3.9, -3.9, -4.1, -4.1, -4.1, -4.1, -4.1, -4.2, -4.2, -4.2, -4.2, -4.2, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.2, -4.2, -4.2]
+      },
+      "02": {
+        "min": [-10.9, -10.9, -10.9, -10.9, -10.9, -10.7, -10.7, -10.7, -10.7, -10.6, -10.6, -10.6, -10.6, -10.4, -10.2, -10.2, -10.2, -10.1, -10.1, -9.9, -9.8, -9.6, -9.4, -9.4, -9.1, -9.1, -9.0, -8.8, -8.7],
+        "mean": [-7.4, -7.4, -7.4, -7.4, -7.4, -7.4, -7.4, -7.3, -7.3, -7.3, -7.2, -7.1, -7.1, -7.0, -6.9, -6.8, -6.7, -6.6, -6.5, -6.4, -6.2, -6.1, -6.0, -5.8, -5.6, -5.5, -5.3, -5.1, -5.0],
+        "max": [-4.5, -4.5, -4.5, -4.5, -4.5, -4.4, -4.4, -4.4, -4.2, -4.0, -4.0, -3.9, -3.7, -3.7, -3.6, -3.6, -3.4, -3.3, -3.1, -2.9, -2.8, -2.8, -2.5, -2.3, -2.1, -2.0, -1.8, -1.7, -1.3]
+      },
+      "03": {
+        "min": [-8.0, -7.8, -7.8, -7.7, -7.3, -7.3, -7.2, -7.0, -6.6, -6.5, -6.5, -6.3, -5.9, -5.8, -5.6, -5.4, -5.2, -5.1, -4.9, -4.5, -4.4, -4.2, -3.8, -3.7, -3.5, -3.3, -3.1, -2.8, -2.6, -2.4, -2.1],
+        "mean": [-4.9, -4.7, -4.5, -4.3, -4.1, -3.9, -3.7, -3.5, -3.3, -3.0, -2.8, -2.6, -2.4, -2.1, -1.9, -1.6, -1.4, -1.1, -0.9, -0.6, -0.4, -0.1, 0.2, 0.4, 0.7, 1.0, 1.3, 1.5, 1.8, 2.1, 2.4],
+        "max": [-1.0, -0.9, -0.5, -0.3, -0.2, 0, 0.2, 0.4, 0.7, 0.9, 1.1, 1.4, 1.6, 1.9, 2.1, 2.5, 2.6, 3.0, 3.2, 3.3, 3.7, 4.0, 4.2, 4.5, 4.7, 5.1, 5.4, 5.8, 5.9, 6.3, 6.6]
+      },
+      "04": {
+        "min": [-1.5, -1.2, -1.0, -0.9, -0.6, -0.2, -0.1, 0.2, 0.4, 0.6, 0.9, 1.0, 1.3, 1.5, 1.7, 2.0, 2.1, 2.5, 2.6, 2.8, 2.9, 3.3, 3.6, 3.7, 3.9, 4.0, 4.4, 4.5, 4.7, 4.8],
+        "mean": [2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.0, 5.3, 5.6, 5.9, 6.2, 6.4, 6.7, 7.0, 7.3, 7.5, 7.8, 8.1, 8.3, 8.6, 8.9, 9.1, 9.4, 9.7, 9.9, 10.2, 10.4, 10.7],
+        "max": [7.5, 8.0, 8.3, 8.7, 9.0, 9.1, 9.4, 9.8, 10.1, 10.4, 10.7, 11.0, 11.3, 11.5, 11.8, 12.1, 12.5, 12.8, 12.9, 13.3, 13.6, 13.7, 14.0, 14.4, 14.5, 14.8, 15.2, 15.5, 15.6, 16.0]
+      },
+      "05": {
+        "min": [5.3, 5.5, 5.7, 5.9, 6.0, 6.2, 6.4, 6.6, 6.7, 7.0, 7.3, 7.3, 7.5, 7.8, 7.8, 8.0, 8.1, 8.3, 8.5, 8.7, 8.8, 8.9, 9.2, 9.2, 9.4, 9.5, 9.5, 9.8, 9.9, 10.0, 10.0],
+        "mean": [10.9, 11.2, 11.4, 11.7, 11.9, 12.1, 12.3, 12.5, 12.7, 12.9, 13.1, 13.3, 13.5, 13.7, 13.9, 14.0, 14.2, 14.3, 14.5, 14.6, 14.8, 14.9, 15.0, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.8],
+        "max": [16.5, 16.8, 17.0, 17.2, 17.5, 17.7, 18.0, 18.2, 18.4, 18.6, 18.8, 18.9, 19.2, 19.4, 19.6, 19.8, 20.0, 20.1, 20.3, 20.5, 20.6, 20.8, 20.8, 21.1, 21.2, 21.3, 21.5, 21.6, 21.7, 21.9, 21.9]
+      },
+      "06": {
+        "min": [10.0, 10.2, 10.3, 10.3, 10.5, 10.6, 10.7, 10.9, 11.0, 11.1, 11.2, 11.2, 11.4, 11.5, 11.6, 11.7, 11.7, 11.9, 12.0, 12.1, 12.3, 12.3, 12.4, 12.5, 12.6, 12.6, 12.8, 12.8, 12.9, 13.0],
+        "mean": [15.9, 16.0, 16.1, 16.2, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.8, 16.9, 17.0, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 18.0, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6],
+        "max": [21.4, 21.5, 21.7, 21.7, 21.8, 21.9, 22.0, 22.2, 22.2, 22.3, 22.4, 22.5, 22.5, 22.7, 22.8, 22.9, 23.0, 23.0, 23.2, 23.2, 23.3, 23.4, 23.6, 23.6, 23.7, 23.7, 23.8, 23.9, 23.9, 24.1]
+      },
+      "07": {
+        "min": [13.5, 13.7, 13.7, 13.7, 13.8, 13.8, 13.9, 13.9, 14.0, 14.0, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.0, 14.0, 14.0, 13.9, 13.9, 13.8],
+        "mean": [18.7, 18.8, 18.9, 19.0, 19.1, 19.2, 19.3, 19.3, 19.4, 19.5, 19.5, 19.6, 19.6, 19.7, 19.7, 19.7, 19.7, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.7, 19.7, 19.7, 19.7, 19.6, 19.6, 19.5, 19.5],
+        "max": [24.6, 24.7, 24.7, 24.8, 25.0, 25.0, 25.0, 25.0, 25.1, 25.1, 25.1, 25.2, 25.2, 25.2, 25.2, 25.3, 25.3, 25.3, 25.3, 25.3, 25.3, 25.3, 25.2, 25.2, 25.2, 25.2, 25.1, 25.1, 25.1, 25.0, 25.0]
+      },
+      "08": {
+        "min": [13.6, 13.5, 13.5, 13.4, 13.4, 13.4, 13.2, 13.1, 12.9, 12.9, 12.8, 12.6, 12.6, 12.5, 12.4, 12.4, 12.2, 12.1, 11.9, 11.9, 11.6, 11.6, 11.5, 11.4, 11.2, 11.1, 10.9, 10.8, 10.6, 10.5, 10.4],
+        "mean": [19.4, 19.4, 19.3, 19.2, 19.1, 19.0, 18.9, 18.9, 18.8, 18.6, 18.5, 18.4, 18.3, 18.2, 18.0, 17.9, 17.8, 17.6, 17.5, 17.3, 17.1, 17.0, 16.8, 16.6, 16.4, 16.3, 16.1, 15.9, 15.7, 15.5, 15.2],
+        "max": [25.1, 25.1, 24.9, 24.9, 24.9, 24.8, 24.8, 24.6, 24.6, 24.5, 24.4, 24.4, 24.2, 23.9, 23.9, 23.8, 23.6, 23.5, 23.4, 23.2, 23.1, 22.9, 22.8, 22.6, 22.4, 22.2, 21.9, 21.9, 21.6, 21.5, 21.4]
+      },
+      "09": {
+        "min": [9.6, 9.6, 9.4, 9.4, 9.1, 8.9, 8.8, 8.6, 8.5, 8.4, 8.1, 7.9, 7.8, 7.6, 7.5, 7.4, 7.2, 6.9, 6.8, 6.6, 6.5, 6.4, 6.2, 5.9, 5.9, 5.6, 5.5, 5.4, 5.2, 4.9],
+        "mean": [15.0, 14.8, 14.6, 14.4, 14.2, 13.9, 13.7, 13.5, 13.3, 13.1, 12.9, 12.7, 12.5, 12.3, 12.1, 11.9, 11.7, 11.5, 11.3, 11.1, 10.9, 10.7, 10.5, 10.3, 10.1, 9.9, 9.7, 9.5, 9.3, 9.1],
+        "max": [20.6, 20.4, 20.2, 19.9, 19.6, 19.5, 19.4, 19.1, 18.8, 18.6, 18.4, 18.2, 17.9, 17.6, 17.5, 17.2, 16.9, 16.8, 16.5, 16.4, 16.1, 15.8, 15.6, 15.4, 15.1, 14.8, 14.6, 14.4, 14.1, 13.8]
+      },
+      "10": {
+        "min": [5.1, 4.9, 4.7, 4.6, 4.4, 4.2, 4.1, 3.9, 3.7, 3.6, 3.3, 3.2, 3.1, 2.8, 2.7, 2.5, 2.5, 2.2, 2.0, 1.8, 1.6, 1.4, 1.3, 1.1, 0.9, 0.7, 0.6, 0.4, 0.2, 0, -0.2],
+        "mean": [8.9, 8.7, 8.5, 8.3, 8.1, 7.9, 7.7, 7.5, 7.3, 7.1, 6.9, 6.7, 6.5, 6.3, 6.1, 5.9, 5.7, 5.4, 5.2, 5.0, 4.8, 4.5, 4.3, 4.1, 3.9, 3.6, 3.4, 3.1, 2.9, 2.7, 2.4],
+        "max": [13.5, 13.3, 13.0, 12.7, 12.5, 12.2, 12.0, 11.7, 11.3, 11.2, 10.8, 10.7, 10.5, 10.1, 10.0, 9.6, 9.4, 9.1, 8.8, 8.6, 8.3, 8.0, 7.8, 7.5, 7.2, 7.0, 6.7, 6.4, 6.1, 5.9, 5.8]
+      },
+      "11": {
+        "min": [-0.6, -0.9, -1.0, -1.0, -1.3, -1.5, -1.7, -1.8, -2.0, -2.1, -2.5, -2.6, -2.8, -2.9, -3.1, -3.3, -3.4, -3.6, -3.7, -3.9, -4.0, -4.2, -4.4, -4.5, -4.7, -4.8, -5.0, -5.2, -5.3, -5.5],
+        "mean": [2.2, 1.9, 1.7, 1.5, 1.2, 1.0, 0.8, 0.6, 0.4, 0.2, -0.1, -0.3, -0.5, -0.7, -0.8, -1.0, -1.2, -1.4, -1.6, -1.7, -1.9, -2.1, -2.2, -2.4, -2.6, -2.7, -2.9, -3.0, -3.1, -3.3],
+        "max": [4.8, 4.5, 4.4, 4.0, 3.7, 3.6, 3.3, 3.1, 2.9, 2.6, 2.5, 2.1, 2.0, 1.8, 1.5, 1.3, 1.0, 0.9, 0.9, 0.6, 0.4, 0.2, -0.1, -0.1, -0.2, -0.6, -0.6, -0.9, -0.9, -1.0]
+      },
+      "12": {
+        "min": [-5.6, -5.8, -6.1, -6.1, -6.2, -6.4, -6.5, -6.6, -6.8, -6.9, -7.1, -7.1, -7.4, -7.4, -7.5, -7.6, -7.6, -7.8, -7.9, -8.1, -8.1, -8.2, -8.4, -8.4, -8.5, -8.6, -8.6, -8.6, -8.8, -8.9, -9.1],
+        "mean": [-3.4, -3.5, -3.7, -3.8, -3.9, -4.0, -4.2, -4.3, -4.4, -4.5, -4.6, -4.7, -4.8, -4.9, -5.0, -5.1, -5.2, -5.3, -5.4, -5.5, -5.5, -5.6, -5.7, -5.8, -5.8, -5.9, -6.0, -6.0, -6.1, -6.2, -6.2],
+        "max": [-1.1, -1.2, -1.4, -1.4, -1.6, -1.6, -1.8, -1.9, -2.1, -2.2, -2.4, -2.4, -2.5, -2.6, -2.6, -2.8, -2.9, -3.1, -3.1, -3.2, -3.4, -3.4, -3.4, -3.5, -3.6, -3.6, -3.6, -3.8, -3.8, -3.9, -3.9]
+      }
+    }
+  </script>
   <script id="snapshot" type="application/json">{"station":"27719","month":"2026-12","days":[{"min":-10.5,"mean":-7.0,"max":-4.6,"anomaly":-3.6,"precip":0.0,"recordLow":{"value":-27.8,"year":"1998"},"recordHigh":{"value":8.1,"year":"2012"}},{"min":-6.0,"mean":-5.2,"max":-4.1,"anomaly":-1.7,"precip":1.5,"recordLow":{"value":-27.3,"year":"2010"},"recordHigh":{"value":8.5,"year":"2009"}},{"min":-6.8,"mean":-5.9,"max":-4.9,"anomaly":-2.2,"precip":0.4,"recordLow":{"value":-19.3,"year":"2010"},"recordHigh":{"value":7.5,"year":"2009"}},{"min":-6.9,"mean":-5.8,"max":-4.8,"anomaly":-2.0,"precip":13.0,"recordLow":{"value":-18.0,"year":"1973"},"recordHigh":{"value":6.2,"year":"2008"}},{"min":-15.7,"mean":-8.4,"max":-5.1,"anomaly":-4.5,"precip":0.0,"recordLow":{"value":-26.1,"year":"1959"},"recordHigh":{"value":7.0,"year":"2008"}},{"min":-15.9,"mean":-11.2,"max":-8.5,"anomaly":-7.2,"precip":0.2,"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":9.3,"year":"2008"}},{"min":-8.5,"mean":-4.1,"max":-1.2,"anomaly":0.1,"precip":2.0,"recordLow":{"value":-32.2,"year":"1959"},"recordHigh":{"value":8.5,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"1959"},"recordHigh":{"value":7.2,"year":"2008"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":7.0,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-23.9,"year":"1968"},"recordHigh":{"value":5.6,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1968"},"recordHigh":{"value":3.1,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-27.8,"year":"1959"},"recordHigh":{"value":4.8,"year":"2025"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-27.2,"year":"1963"},"recordHigh":{"value":4.7,"year":"1999"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.1,"year":"1963"},"recordHigh":{"value":3.0,"year":"2000"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.3,"year":"1997"},"recordHigh":{"value":7.8,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-33.2,"year":"1997"},"recordHigh":{"value":8.7,"year":"2006"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.8,"year":"1997"},"recordHigh":{"value":8.1,"year":"2017"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.8,"year":"1994"},"recordHigh":{"value":3.5,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-29.9,"year":"1994"},"recordHigh":{"value":5.2,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.2,"year":"1994"},"recordHigh":{"value":4.5,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.8,"year":"1994"},"recordHigh":{"value":8.9,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":7.2,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1967"},"recordHigh":{"value":6.6,"year":"2019"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"1967"},"recordHigh":{"value":8.7,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":4.6,"year":"2015"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.3,"year":"1996"},"recordHigh":{"value":4.0,"year":"2009"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-33.1,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-29.3,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-30.0,"year":"2002"},"recordHigh":{"value":3.9,"year":"2017"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-28.5,"year":"1996"},"recordHigh":{"value":4.2,"year":"2023"}},{"min":null,"mean":null,"max":null,"anomaly":null,"precip":null,"recordLow":{"value":-26.1,"year":"1969"},"recordHigh":{"value":2.8,"year":"1970"}}],"recordCalendar":{"01":[{"recordLow":{"value":-27.1,"year":"1996"},"recordHigh":{"value":5.0,"year":"2023"}},{"recordLow":{"value":-28.3,"year":"1993"},"recordHigh":{"value":6.8,"year":"2023"}},{"recordLow":{"value":-25.2,"year":"2002"},"recordHigh":{"value":4.5,"year":"2023"}},{"recordLow":{"value":-28.4,"year":"2002"},"recordHigh":{"value":3.6,"year":"1992"}},{"recordLow":{"value":-23.3,"year":"2024"},"recordHigh":{"value":2.8,"year":"1992"}},{"recordLow":{"value":-24.6,"year":"2003"},"recordHigh":{"value":4.0,"year":"1973"}},{"recordLow":{"value":-29.2,"year":"2003"},"recordHigh":{"value":4.1,"year":"2018"}},{"recordLow":{"value":-32.9,"year":"2003"},"recordHigh":{"value":5.1,"year":"2025"}},{"recordLow":{"value":-31.4,"year":"2003"},"recordHigh":{"value":5.1,"year":"2005"}},{"recordLow":{"value":-27.2,"year":"1968"},"recordHigh":{"value":5.3,"year":"2007"}},{"recordLow":{"value":-28.9,"year":"1965"},"recordHigh":{"value":6.6,"year":"2007"}},{"recordLow":{"value":-29.0,"year":"2003"},"recordHigh":{"value":4.4,"year":"2007"}},{"recordLow":{"value":-27.7,"year":"1963"},"recordHigh":{"value":3.6,"year":"2005"}},{"recordLow":{"value":-29.1,"year":"2024"},"recordHigh":{"value":3.6,"year":"2005"}},{"recordLow":{"value":-26.1,"year":"1966"},"recordHigh":{"value":2.9,"year":"2007"}},{"recordLow":{"value":-25.0,"year":"1968"},"recordHigh":{"value":2.7,"year":"2003"}},{"recordLow":{"value":-27.2,"year":"1963"},"recordHigh":{"value":3.4,"year":"2007"}},{"recordLow":{"value":-32.8,"year":"2006"},"recordHigh":{"value":4.4,"year":"2007"}},{"recordLow":{"value":-34.3,"year":"2006"},"recordHigh":{"value":5.6,"year":"2007"}},{"recordLow":{"value":-29.5,"year":"2006"},"recordHigh":{"value":5.6,"year":"2007"}},{"recordLow":{"value":-29.0,"year":"1973"},"recordHigh":{"value":2.2,"year":"2007"}},{"recordLow":{"value":-31.1,"year":"1968"},"recordHigh":{"value":2.8,"year":"2020"}},{"recordLow":{"value":-27.8,"year":"1967"},"recordHigh":{"value":2.7,"year":"1993"}},{"recordLow":{"value":-32.2,"year":"1967"},"recordHigh":{"value":2.9,"year":"2002"}},{"recordLow":{"value":-32.8,"year":"1968"},"recordHigh":{"value":3.3,"year":"2021"}},{"recordLow":{"value":-28.3,"year":"2010"},"recordHigh":{"value":2.8,"year":"1999"}},{"recordLow":{"value":-30.1,"year":"2010"},"recordHigh":{"value":4.3,"year":"2025"}},{"recordLow":{"value":-24.3,"year":"1991"},"recordHigh":{"value":7.0,"year":"1995"}},{"recordLow":{"value":-28.9,"year":"1967"},"recordHigh":{"value":4.3,"year":"2025"}},{"recordLow":{"value":-28.2,"year":"2014"},"recordHigh":{"value":7.0,"year":"2025"}},{"recordLow":{"value":-30.0,"year":"1991"},"recordHigh":{"value":4.7,"year":"2025"}}],"02":[{"recordLow":{"value":-27.8,"year":"1967"},"recordHigh":{"value":4.1,"year":"2025"}},{"recordLow":{"value":-36.1,"year":"1967"},"recordHigh":{"value":3.5,"year":"2020"}},{"recordLow":{"value":-33.9,"year":"1967"},"recordHigh":{"value":3.4,"year":"2002"}},{"recordLow":{"value":-32.2,"year":"1966"},"recordHigh":{"value":3.4,"year":"2016"}},{"recordLow":{"value":-33.0,"year":"1976"},"recordHigh":{"value":5.2,"year":"2002"}},{"recordLow":{"value":-33.0,"year":"1976"},"recordHigh":{"value":4.3,"year":"1963"}},{"recordLow":{"value":-31.8,"year":"2006"},"recordHigh":{"value":3.3,"year":"2008"}},{"recordLow":{"value":-34.8,"year":"2006"},"recordHigh":{"value":3.0,"year":"1974"}},{"recordLow":{"value":-31.0,"year":"2006"},"recordHigh":{"value":2.4,"year":"1993"}},{"recordLow":{"value":-32.8,"year":"1966"},"recordHigh":{"value":2.3,"year":"2013"}},{"recordLow":{"value":-30.0,"year":"1968"},"recordHigh":{"value":3.5,"year":"1998"}},{"recordLow":{"value":-30.4,"year":"1994"},"recordHigh":{"value":2.7,"year":"1997"}},{"recordLow":{"value":-31.6,"year":"2012"},"recordHigh":{"value":3.2,"year":"2002"}},{"recordLow":{"value":-30.0,"year":"1977"},"recordHigh":{"value":4.0,"year":"2014"}},{"recordLow":{"value":-30.0,"year":"1977"},"recordHigh":{"value":3.6,"year":"2020"}},{"recordLow":{"value":-28.4,"year":"2021"},"recordHigh":{"value":4.8,"year":"2019"}},{"recordLow":{"value":-26.1,"year":"1964"},"recordHigh":{"value":4.9,"year":"2019"}},{"recordLow":{"value":-26.7,"year":"2011"},"recordHigh":{"value":4.6,"year":"2002"}},{"recordLow":{"value":-31.0,"year":"2011"},"recordHigh":{"value":4.5,"year":"2020"}},{"recordLow":{"value":-25.0,"year":"1965"},"recordHigh":{"value":5.6,"year":"2020"}},{"recordLow":{"value":-27.2,"year":"2003"},"recordHigh":{"value":7.3,"year":"2020"}},{"recordLow":{"value":-24.0,"year":"2007"},"recordHigh":{"value":6.0,"year":"2020"}},{"recordLow":{"value":-25.4,"year":"2007"},"recordHigh":{"value":7.1,"year":"1998"}},{"recordLow":{"value":-25.3,"year":"2018"},"recordHigh":{"value":4.0,"year":"2020"}},{"recordLow":{"value":-24.4,"year":"2005"},"recordHigh":{"value":5.0,"year":"2008"}},{"recordLow":{"value":-26.1,"year":"1968"},"recordHigh":{"value":5.8,"year":"2021"}},{"recordLow":{"value":-26.4,"year":"2018"},"recordHigh":{"value":4.4,"year":"2008"}},{"recordLow":{"value":-28.9,"year":"1963"},"recordHigh":{"value":6.4,"year":"2008"}},{"recordLow":{"value":-18.9,"year":"1964"},"recordHigh":{"value":5.0,"year":"2000"}}],"03":[{"recordLow":{"value":-22.7,"year":"2011"},"recordHigh":{"value":5.9,"year":"2026"}},{"recordLow":{"value":-25.0,"year":"1968"},"recordHigh":{"value":7.0,"year":"2008"}},{"recordLow":{"value":-25.9,"year":"1994"},"recordHigh":{"value":7.2,"year":"1995"}},{"recordLow":{"value":-23.9,"year":"1963"},"recordHigh":{"value":6.0,"year":"2017"}},{"recordLow":{"value":-22.2,"year":"1968"},"recordHigh":{"value":9.0,"year":"2020"}},{"recordLow":{"value":-26.1,"year":"1964"},"recordHigh":{"value":10.1,"year":"1995"}},{"recordLow":{"value":-32.2,"year":"1964"},"recordHigh":{"value":13.9,"year":"2025"}},{"recordLow":{"value":-22.2,"year":"1964"},"recordHigh":{"value":11.9,"year":"2025"}},{"recordLow":{"value":-22.8,"year":"2013"},"recordHigh":{"value":14.1,"year":"2025"}},{"recordLow":{"value":-23.6,"year":"2006"},"recordHigh":{"value":14.4,"year":"2025"}},{"recordLow":{"value":-24.4,"year":"2021"},"recordHigh":{"value":11.4,"year":"2015"}},{"recordLow":{"value":-17.2,"year":"2021"},"recordHigh":{"value":12.5,"year":"2025"}},{"recordLow":{"value":-22.8,"year":"1965"},"recordHigh":{"value":14.0,"year":"2002"}},{"recordLow":{"value":-16.1,"year":"1964"},"recordHigh":{"value":16.1,"year":"2025"}},{"recordLow":{"value":-20.0,"year":"1964"},"recordHigh":{"value":9.5,"year":"2015"}},{"recordLow":{"value":-20.0,"year":"1964"},"recordHigh":{"value":9.0,"year":"2015"}},{"recordLow":{"value":-20.5,"year":"2018"},"recordHigh":{"value":9.7,"year":"2020"}},{"recordLow":{"value":-21.1,"year":"1963"},"recordHigh":{"value":11.2,"year":"2002"}},{"recordLow":{"value":-20.0,"year":"1963"},"recordHigh":{"value":12.2,"year":"2020"}},{"recordLow":{"value":-18.8,"year":"1996"},"recordHigh":{"value":13.0,"year":"2007"}},{"recordLow":{"value":-22.8,"year":"1963"},"recordHigh":{"value":13.9,"year":"2007"}},{"recordLow":{"value":-22.2,"year":"1963"},"recordHigh":{"value":15.3,"year":"2014"}},{"recordLow":{"value":-17.5,"year":"2003"},"recordHigh":{"value":16.8,"year":"2014"}},{"recordLow":{"value":-16.1,"year":"1963"},"recordHigh":{"value":16.7,"year":"2014"}},{"recordLow":{"value":-18.9,"year":"1963"},"recordHigh":{"value":18.3,"year":"2014"}},{"recordLow":{"value":-21.1,"year":"1963"},"recordHigh":{"value":15.5,"year":"2020"}},{"recordLow":{"value":-17.5,"year":"2013"},"recordHigh":{"value":16.2,"year":"2020"}},{"recordLow":{"value":-18.2,"year":"2013"},"recordHigh":{"value":16.8,"year":"2020"}},{"recordLow":{"value":-16.0,"year":"2018"},"recordHigh":{"value":19.0,"year":"2007"}},{"recordLow":{"value":-15.5,"year":"1994"},"recordHigh":{"value":17.4,"year":"2007"}},{"recordLow":{"value":-11.2,"year":"2001"},"recordHigh":{"value":19.0,"year":"2024"}}],"04":[{"recordLow":{"value":-16.1,"year":"1963"},"recordHigh":{"value":19.7,"year":"2024"}},{"recordLow":{"value":-11.1,"year":"1965"},"recordHigh":{"value":23.3,"year":"2024"}},{"recordLow":{"value":-10.5,"year":"2003"},"recordHigh":{"value":17.2,"year":"2024"}},{"recordLow":{"value":-12.8,"year":"1965"},"recordHigh":{"value":18.6,"year":"2008"}},{"recordLow":{"value":-15.0,"year":"1963"},"recordHigh":{"value":19.5,"year":"2008"}},{"recordLow":{"value":-6.6,"year":"2002"},"recordHigh":{"value":17.6,"year":"2008"}},{"recordLow":{"value":-7.0,"year":"1969"},"recordHigh":{"value":21.0,"year":"1975"}},{"recordLow":{"value":-6.3,"year":"1996"},"recordHigh":{"value":23.0,"year":"1975"}},{"recordLow":{"value":-7.8,"year":"1965"},"recordHigh":{"value":25.0,"year":"1975"}},{"recordLow":{"value":-7.8,"year":"1965"},"recordHigh":{"value":25.9,"year":"2024"}},{"recordLow":{"value":-8.4,"year":"1998"},"recordHigh":{"value":25.7,"year":"2024"}},{"recordLow":{"value":-6.1,"year":"1965"},"recordHigh":{"value":22.0,"year":"2008"}},{"recordLow":{"value":-3.9,"year":"1965"},"recordHigh":{"value":22.4,"year":"2021"}},{"recordLow":{"value":-3.8,"year":"2025"},"recordHigh":{"value":21.6,"year":"2021"}},{"recordLow":{"value":-3.7,"year":"1997"},"recordHigh":{"value":22.2,"year":"2000"}},{"recordLow":{"value":-5.0,"year":"1971"},"recordHigh":{"value":21.5,"year":"2025"}},{"recordLow":{"value":-5.2,"year":"1993"},"recordHigh":{"value":22.0,"year":"2018"}},{"recordLow":{"value":-6.5,"year":"2017"},"recordHigh":{"value":25.0,"year":"2025"}},{"recordLow":{"value":-3.2,"year":"2009"},"recordHigh":{"value":25.7,"year":"2025"}},{"recordLow":{"value":-4.6,"year":"2015"},"recordHigh":{"value":25.5,"year":"2025"}},{"recordLow":{"value":-5.1,"year":"2017"},"recordHigh":{"value":25.4,"year":"2025"}},{"recordLow":{"value":-4.4,"year":"2009"},"recordHigh":{"value":26.4,"year":"2025"}},{"recordLow":{"value":-4.4,"year":"2009"},"recordHigh":{"value":27.0,"year":"2025"}},{"recordLow":{"value":-3.0,"year":"2017"},"recordHigh":{"value":25.3,"year":"1995"}},{"recordLow":{"value":-5.0,"year":"1971"},"recordHigh":{"value":25.4,"year":"1995"}},{"recordLow":{"value":-5.0,"year":"2003"},"recordHigh":{"value":24.9,"year":"2012"}},{"recordLow":{"value":-5.9,"year":"2003"},"recordHigh":{"value":24.1,"year":"2000"}},{"recordLow":{"value":-4.0,"year":"2003"},"recordHigh":{"value":26.0,"year":"2012"}},{"recordLow":{"value":-1.3,"year":"2006"},"recordHigh":{"value":29.0,"year":"2012"}},{"recordLow":{"value":-2.2,"year":"1961"},"recordHigh":{"value":25.0,"year":"2009"}}],"05":[{"recordLow":{"value":-3.0,"year":"2022"},"recordHigh":{"value":26.7,"year":"2018"}},{"recordLow":{"value":-1.6,"year":"2000"},"recordHigh":{"value":29.0,"year":"2018"}},{"recordLow":{"value":-4.3,"year":"1995"},"recordHigh":{"value":28.6,"year":"2018"}},{"recordLow":{"value":-2.9,"year":"2024"},"recordHigh":{"value":27.2,"year":"1970"}},{"recordLow":{"value":-4.3,"year":"1999"},"recordHigh":{"value":27.9,"year":"2026"}},{"recordLow":{"value":-2.3,"year":"1999"},"recordHigh":{"value":28.6,"year":"2026"}},{"recordLow":{"value":-3.1,"year":"2023"},"recordHigh":{"value":29.7,"year":"2026"}},{"recordLow":{"value":-3.6,"year":"2023"},"recordHigh":{"value":29.0,"year":"2010"}},{"recordLow":{"value":-2.5,"year":"1999"},"recordHigh":{"value":29.0,"year":"1996"}},{"recordLow":{"value":-2.0,"year":"1999"},"recordHigh":{"value":29.9,"year":"1996"}},{"recordLow":{"value":-1.9,"year":"2017"},"recordHigh":{"value":30.4,"year":"1996"}},{"recordLow":{"value":-1.2,"year":"2002"},"recordHigh":{"value":29.6,"year":"1996"}},{"recordLow":{"value":-1.8,"year":"2017"},"recordHigh":{"value":29.3,"year":"2013"}},{"recordLow":{"value":-2.6,"year":"2024"},"recordHigh":{"value":29.8,"year":"1996"}},{"recordLow":{"value":-1.9,"year":"1994"},"recordHigh":{"value":28.7,"year":"1996"}},{"recordLow":{"value":-0.5,"year":"2004"},"recordHigh":{"value":31.3,"year":"2013"}},{"recordLow":{"value":-2.2,"year":"1965"},"recordHigh":{"value":31.0,"year":"2021"}},{"recordLow":{"value":0.0,"year":"1970"},"recordHigh":{"value":31.4,"year":"2021"}},{"recordLow":{"value":-1.2,"year":"1997"},"recordHigh":{"value":30.0,"year":"1967"}},{"recordLow":{"value":-0.5,"year":"2000"},"recordHigh":{"value":30.2,"year":"2007"}},{"recordLow":{"value":0.0,"year":"1974"},"recordHigh":{"value":30.5,"year":"2026"}},{"recordLow":{"value":-0.3,"year":"1999"},"recordHigh":{"value":31.1,"year":"1967"}},{"recordLow":{"value":-3.1,"year":"1993"},"recordHigh":{"value":31.0,"year":"2007"}},{"recordLow":{"value":-0.3,"year":"1992"},"recordHigh":{"value":31.5,"year":"2005"}},{"recordLow":{"value":0.0,"year":"1959"},"recordHigh":{"value":31.5,"year":"2005"}},{"recordLow":{"value":1.1,"year":"1970"},"recordHigh":{"value":29.3,"year":"2015"}},{"recordLow":{"value":1.1,"year":"1968"},"recordHigh":{"value":30.0,"year":"1995"}},{"recordLow":{"value":1.1,"year":"1968"},"recordHigh":{"value":32.7,"year":"2007"}},{"recordLow":{"value":2.8,"year":"1959"},"recordHigh":{"value":33.2,"year":"2007"}},{"recordLow":{"value":2.0,"year":"2026"},"recordHigh":{"value":31.4,"year":"2007"}},{"recordLow":{"value":3.6,"year":"2026"},"recordHigh":{"value":33.0,"year":"2007"}}],"06":[{"recordLow":{"value":2.8,"year":"2021"},"recordHigh":{"value":29.4,"year":"2007"}},{"recordLow":{"value":1.9,"year":"1999"},"recordHigh":{"value":28.3,"year":"1995"}},{"recordLow":{"value":2.4,"year":"2017"},"recordHigh":{"value":30.2,"year":"1995"}},{"recordLow":{"value":2.3,"year":"2017"},"recordHigh":{"value":31.7,"year":"1995"}},{"recordLow":{"value":2.9,"year":"2023"},"recordHigh":{"value":31.5,"year":"2014"}},{"recordLow":{"value":4.7,"year":"2018"},"recordHigh":{"value":33.0,"year":"1975"}},{"recordLow":{"value":3.9,"year":"2018"},"recordHigh":{"value":31.2,"year":"2014"}},{"recordLow":{"value":3.5,"year":"2008"},"recordHigh":{"value":31.6,"year":"1999"}},{"recordLow":{"value":4.0,"year":"1976"},"recordHigh":{"value":31.7,"year":"1999"}},{"recordLow":{"value":3.8,"year":"2018"},"recordHigh":{"value":31.2,"year":"1999"}},{"recordLow":{"value":4.0,"year":"1976"},"recordHigh":{"value":31.1,"year":"1998"}},{"recordLow":{"value":4.4,"year":"1993"},"recordHigh":{"value":31.5,"year":"1999"}},{"recordLow":{"value":5.0,"year":"1968"},"recordHigh":{"value":31.5,"year":"2010"}},{"recordLow":{"value":6.0,"year":"1976"},"recordHigh":{"value":33.8,"year":"1998"}},{"recordLow":{"value":4.5,"year":"2003"},"recordHigh":{"value":33.8,"year":"1998"}},{"recordLow":{"value":6.1,"year":"1966"},"recordHigh":{"value":30.2,"year":"1995"}},{"recordLow":{"value":3.9,"year":"1966"},"recordHigh":{"value":30.6,"year":"2007"}},{"recordLow":{"value":5.9,"year":"2015"},"recordHigh":{"value":31.0,"year":"1975"}},{"recordLow":{"value":5.5,"year":"1994"},"recordHigh":{"value":30.8,"year":"1991"}},{"recordLow":{"value":6.4,"year":"2003"},"recordHigh":{"value":31.1,"year":"1998"}},{"recordLow":{"value":5.0,"year":"1970"},"recordHigh":{"value":30.3,"year":"2021"}},{"recordLow":{"value":5.6,"year":"2025"},"recordHigh":{"value":32.9,"year":"2021"}},{"recordLow":{"value":3.9,"year":"1969"},"recordHigh":{"value":32.9,"year":"2021"}},{"recordLow":{"value":6.5,"year":"2025"},"recordHigh":{"value":33.3,"year":"2021"}},{"recordLow":{"value":6.1,"year":"1969"},"recordHigh":{"value":33.7,"year":"2021"}},{"recordLow":{"value":6.4,"year":"2014"},"recordHigh":{"value":35.0,"year":"2010"}},{"recordLow":{"value":6.1,"year":"1969"},"recordHigh":{"value":34.5,"year":"2010"}},{"recordLow":{"value":5.3,"year":"1992"},"recordHigh":{"value":32.0,"year":"1991"}},{"recordLow":{"value":4.3,"year":"1992"},"recordHigh":{"value":33.1,"year":"1991"}},{"recordLow":{"value":7.6,"year":"2000"},"recordHigh":{"value":30.7,"year":"2024"}}],"07":[{"recordLow":{"value":6.7,"year":"2009"},"recordHigh":{"value":31.3,"year":"1999"}},{"recordLow":{"value":7.0,"year":"2022"},"recordHigh":{"value":31.8,"year":"2024"}},{"recordLow":{"value":6.7,"year":"1995"},"recordHigh":{"value":33.3,"year":"2024"}},{"recordLow":{"value":7.6,"year":"1995"},"recordHigh":{"value":33.1,"year":"2024"}},{"recordLow":{"value":4.6,"year":"2009"},"recordHigh":{"value":31.0,"year":"2002"}},{"recordLow":{"value":6.8,"year":"1992"},"recordHigh":{"value":31.3,"year":"1999"}},{"recordLow":{"value":5.1,"year":"2009"},"recordHigh":{"value":33.1,"year":"1999"}},{"recordLow":{"value":8.0,"year":"1992"},"recordHigh":{"value":34.8,"year":"1999"}},{"recordLow":{"value":6.3,"year":"1992"},"recordHigh":{"value":33.9,"year":"2025"}},{"recordLow":{"value":8.0,"year":"1975"},"recordHigh":{"value":33.8,"year":"2010"}},{"recordLow":{"value":7.0,"year":"1973"},"recordHigh":{"value":34.1,"year":"1996"}},{"recordLow":{"value":5.0,"year":"1968"},"recordHigh":{"value":31.7,"year":"2025"}},{"recordLow":{"value":9.0,"year":"1995"},"recordHigh":{"value":33.0,"year":"2007"}},{"recordLow":{"value":10.0,"year":"1968"},"recordHigh":{"value":33.5,"year":"2009"}},{"recordLow":{"value":7.8,"year":"2019"},"recordHigh":{"value":33.0,"year":"2010"}},{"recordLow":{"value":7.4,"year":"1995"},"recordHigh":{"value":33.4,"year":"2010"}},{"recordLow":{"value":7.8,"year":"1967"},"recordHigh":{"value":34.7,"year":"2010"}},{"recordLow":{"value":6.2,"year":"1995"},"recordHigh":{"value":34.2,"year":"2010"}},{"recordLow":{"value":5.0,"year":"1967"},"recordHigh":{"value":32.8,"year":"1970"}},{"recordLow":{"value":7.8,"year":"1965"},"recordHigh":{"value":34.5,"year":"2010"}},{"recordLow":{"value":8.2,"year":"2006"},"recordHigh":{"value":35.5,"year":"2010"}},{"recordLow":{"value":7.2,"year":"2006"},"recordHigh":{"value":36.5,"year":"2010"}},{"recordLow":{"value":5.5,"year":"2007"},"recordHigh":{"value":36.7,"year":"2010"}},{"recordLow":{"value":7.0,"year":"2020"},"recordHigh":{"value":35.4,"year":"2010"}},{"recordLow":{"value":7.4,"year":"2020"},"recordHigh":{"value":37.5,"year":"2010"}},{"recordLow":{"value":7.2,"year":"1968"},"recordHigh":{"value":38.0,"year":"2010"}},{"recordLow":{"value":8.9,"year":"1968"},"recordHigh":{"value":37.4,"year":"2010"}},{"recordLow":{"value":8.4,"year":"2006"},"recordHigh":{"value":39.0,"year":"2010"}},{"recordLow":{"value":7.6,"year":"2006"},"recordHigh":{"value":38.0,"year":"2010"}},{"recordLow":{"value":7.8,"year":"1965"},"recordHigh":{"value":32.3,"year":"2002"}},{"recordLow":{"value":6.0,"year":"1973"},"recordHigh":{"value":33.0,"year":"2014"}}],"08":[{"recordLow":{"value":7.5,"year":"2008"},"recordHigh":{"value":34.3,"year":"2014"}},{"recordLow":{"value":7.2,"year":"1962"},"recordHigh":{"value":38.3,"year":"2010"}},{"recordLow":{"value":7.8,"year":"1969"},"recordHigh":{"value":38.3,"year":"2010"}},{"recordLow":{"value":7.0,"year":"2001"},"recordHigh":{"value":38.1,"year":"2010"}},{"recordLow":{"value":4.3,"year":"2019"},"recordHigh":{"value":35.8,"year":"2010"}},{"recordLow":{"value":8.9,"year":"1962"},"recordHigh":{"value":39.2,"year":"2010"}},{"recordLow":{"value":5.2,"year":"2008"},"recordHigh":{"value":37.0,"year":"2010"}},{"recordLow":{"value":5.3,"year":"2008"},"recordHigh":{"value":36.5,"year":"2010"}},{"recordLow":{"value":8.0,"year":"1974"},"recordHigh":{"value":36.6,"year":"2010"}},{"recordLow":{"value":3.2,"year":"2009"},"recordHigh":{"value":37.0,"year":"2010"}},{"recordLow":{"value":5.0,"year":"1975"},"recordHigh":{"value":36.0,"year":"2010"}},{"recordLow":{"value":5.0,"year":"1975"},"recordHigh":{"value":34.5,"year":"2010"}},{"recordLow":{"value":6.0,"year":"1975"},"recordHigh":{"value":32.4,"year":"2010"}},{"recordLow":{"value":3.0,"year":"1998"},"recordHigh":{"value":32.5,"year":"2008"}},{"recordLow":{"value":6.0,"year":"1997"},"recordHigh":{"value":34.9,"year":"2014"}},{"recordLow":{"value":2.0,"year":"1975"},"recordHigh":{"value":34.3,"year":"2010"}},{"recordLow":{"value":6.7,"year":"1991"},"recordHigh":{"value":33.5,"year":"2010"}},{"recordLow":{"value":6.1,"year":"1965"},"recordHigh":{"value":35.0,"year":"2010"}},{"recordLow":{"value":3.3,"year":"1994"},"recordHigh":{"value":31.3,"year":"2017"}},{"recordLow":{"value":7.0,"year":"1997"},"recordHigh":{"value":30.8,"year":"2017"}},{"recordLow":{"value":5.2,"year":"2005"},"recordHigh":{"value":33.1,"year":"2007"}},{"recordLow":{"value":5.0,"year":"1976"},"recordHigh":{"value":33.5,"year":"2007"}},{"recordLow":{"value":4.0,"year":"1974"},"recordHigh":{"value":33.5,"year":"2007"}},{"recordLow":{"value":5.0,"year":"1973"},"recordHigh":{"value":33.1,"year":"2007"}},{"recordLow":{"value":4.2,"year":"2015"},"recordHigh":{"value":32.3,"year":"2022"}},{"recordLow":{"value":4.0,"year":"1973"},"recordHigh":{"value":32.4,"year":"2022"}},{"recordLow":{"value":3.5,"year":"2002"},"recordHigh":{"value":32.2,"year":"1969"}},{"recordLow":{"value":2.2,"year":"1964"},"recordHigh":{"value":30.2,"year":"2024"}},{"recordLow":{"value":3.9,"year":"1966"},"recordHigh":{"value":31.1,"year":"1969"}},{"recordLow":{"value":2.8,"year":"1966"},"recordHigh":{"value":31.3,"year":"1992"}},{"recordLow":{"value":-1.1,"year":"1966"},"recordHigh":{"value":31.6,"year":"1992"}}],"09":[{"recordLow":{"value":3.6,"year":"1997"},"recordHigh":{"value":30.2,"year":"2024"}},{"recordLow":{"value":1.7,"year":"1999"},"recordHigh":{"value":29.0,"year":"2024"}},{"recordLow":{"value":1.3,"year":"2001"},"recordHigh":{"value":28.3,"year":"2024"}},{"recordLow":{"value":4.4,"year":"2022"},"recordHigh":{"value":27.8,"year":"1968"}},{"recordLow":{"value":-0.5,"year":"1997"},"recordHigh":{"value":27.9,"year":"2018"}},{"recordLow":{"value":2.6,"year":"2021"},"recordHigh":{"value":28.4,"year":"2008"}},{"recordLow":{"value":1.3,"year":"1997"},"recordHigh":{"value":29.2,"year":"2008"}},{"recordLow":{"value":-0.4,"year":"1991"},"recordHigh":{"value":28.8,"year":"2008"}},{"recordLow":{"value":1.6,"year":"1991"},"recordHigh":{"value":27.9,"year":"2024"}},{"recordLow":{"value":-1.8,"year":"2022"},"recordHigh":{"value":26.6,"year":"2026"}},{"recordLow":{"value":-0.4,"year":"2004"},"recordHigh":{"value":26.3,"year":"2019"}},{"recordLow":{"value":2.1,"year":"2007"},"recordHigh":{"value":27.9,"year":"2024"}},{"recordLow":{"value":-1.3,"year":"2002"},"recordHigh":{"value":27.6,"year":"2024"}},{"recordLow":{"value":1.3,"year":"1991"},"recordHigh":{"value":27.6,"year":"2024"}},{"recordLow":{"value":0.0,"year":"1967"},"recordHigh":{"value":27.6,"year":"1994"}},{"recordLow":{"value":1.0,"year":"2006"},"recordHigh":{"value":27.6,"year":"1994"}},{"recordLow":{"value":-1.0,"year":"1973"},"recordHigh":{"value":25.7,"year":"2024"}},{"recordLow":{"value":-2.0,"year":"1995"},"recordHigh":{"value":27.7,"year":"2017"}},{"recordLow":{"value":-2.2,"year":"2005"},"recordHigh":{"value":26.2,"year":"2015"}},{"recordLow":{"value":-0.7,"year":"1996"},"recordHigh":{"value":26.0,"year":"1975"}},{"recordLow":{"value":-2.0,"year":"1976"},"recordHigh":{"value":25.5,"year":"2015"}},{"recordLow":{"value":-2.0,"year":"1976"},"recordHigh":{"value":27.7,"year":"2025"}},{"recordLow":{"value":-1.8,"year":"2000"},"recordHigh":{"value":26.2,"year":"2015"}},{"recordLow":{"value":-4.0,"year":"1973"},"recordHigh":{"value":30.0,"year":"2015"}},{"recordLow":{"value":-6.1,"year":"1966"},"recordHigh":{"value":27.7,"year":"2015"}},{"recordLow":{"value":-3.8,"year":"2019"},"recordHigh":{"value":27.1,"year":"2015"}},{"recordLow":{"value":-4.8,"year":"1993"},"recordHigh":{"value":27.0,"year":"2015"}},{"recordLow":{"value":-2.8,"year":"1964"},"recordHigh":{"value":26.1,"year":"2024"}},{"recordLow":{"value":-4.6,"year":"1996"},"recordHigh":{"value":24.0,"year":"2023"}},{"recordLow":{"value":-6.8,"year":"1996"},"recordHigh":{"value":23.2,"year":"2007"}}],"10":[{"recordLow":{"value":-5.0,"year":"1976"},"recordHigh":{"value":23.1,"year":"2024"}},{"recordLow":{"value":-3.0,"year":"1993"},"recordHigh":{"value":23.2,"year":"2024"}},{"recordLow":{"value":-3.4,"year":"1998"},"recordHigh":{"value":24.3,"year":"2024"}},{"recordLow":{"value":-5.5,"year":"1998"},"recordHigh":{"value":22.3,"year":"1999"}},{"recordLow":{"value":-5.0,"year":"2010"},"recordHigh":{"value":23.5,"year":"1999"}},{"recordLow":{"value":-6.0,"year":"1975"},"recordHigh":{"value":23.6,"year":"1999"}},{"recordLow":{"value":-3.7,"year":"1998"},"recordHigh":{"value":22.2,"year":"1999"}},{"recordLow":{"value":-5.8,"year":"2014"},"recordHigh":{"value":22.4,"year":"1999"}},{"recordLow":{"value":-3.9,"year":"2021"},"recordHigh":{"value":21.2,"year":"2026"}},{"recordLow":{"value":-3.9,"year":"1961"},"recordHigh":{"value":18.1,"year":"2014"}},{"recordLow":{"value":-4.4,"year":"2021"},"recordHigh":{"value":18.2,"year":"2005"}},{"recordLow":{"value":-7.2,"year":"1966"},"recordHigh":{"value":22.8,"year":"2026"}},{"recordLow":{"value":-6.4,"year":"1992"},"recordHigh":{"value":19.6,"year":"2014"}},{"recordLow":{"value":-8.0,"year":"1976"},"recordHigh":{"value":19.1,"year":"2020"}},{"recordLow":{"value":-13.0,"year":"1976"},"recordHigh":{"value":21.7,"year":"2018"}},{"recordLow":{"value":-9.0,"year":"1976"},"recordHigh":{"value":18.6,"year":"2026"}},{"recordLow":{"value":-4.2,"year":"1994"},"recordHigh":{"value":19.5,"year":"2018"}},{"recordLow":{"value":-6.0,"year":"1976"},"recordHigh":{"value":19.7,"year":"2018"}},{"recordLow":{"value":-10.0,"year":"1976"},"recordHigh":{"value":21.3,"year":"2018"}},{"recordLow":{"value":-12.0,"year":"1976"},"recordHigh":{"value":19.8,"year":"2019"}},{"recordLow":{"value":-10.0,"year":"1976"},"recordHigh":{"value":17.3,"year":"2019"}},{"recordLow":{"value":-10.0,"year":"1976"},"recordHigh":{"value":15.4,"year":"2021"}},{"recordLow":{"value":-9.6,"year":"2014"},"recordHigh":{"value":16.4,"year":"2020"}},{"recordLow":{"value":-9.2,"year":"2014"},"recordHigh":{"value":16.2,"year":"2026"}},{"recordLow":{"value":-12.0,"year":"2014"},"recordHigh":{"value":13.9,"year":"1964"}},{"recordLow":{"value":-8.9,"year":"1968"},"recordHigh":{"value":17.6,"year":"2004"}},{"recordLow":{"value":-7.8,"year":"1960"},"recordHigh":{"value":13.2,"year":"2019"}},{"recordLow":{"value":-12.7,"year":"1993"},"recordHigh":{"value":14.4,"year":"2026"}},{"recordLow":{"value":-11.1,"year":"1968"},"recordHigh":{"value":16.1,"year":"2013"}},{"recordLow":{"value":-8.5,"year":"2005"},"recordHigh":{"value":14.7,"year":"2026"}},{"recordLow":{"value":-11.1,"year":"1966"},"recordHigh":{"value":14.7,"year":"2023"}}],"11":[{"recordLow":{"value":-15.0,"year":"1966"},"recordHigh":{"value":17.8,"year":"2023"}},{"recordLow":{"value":-14.1,"year":"1991"},"recordHigh":{"value":14.2,"year":"2023"}},{"recordLow":{"value":-10.4,"year":"1991"},"recordHigh":{"value":10.2,"year":"2005"}},{"recordLow":{"value":-13.9,"year":"1966"},"recordHigh":{"value":11.8,"year":"2021"}},{"recordLow":{"value":-13.9,"year":"1970"},"recordHigh":{"value":12.8,"year":"2019"}},{"recordLow":{"value":-15.6,"year":"1997"},"recordHigh":{"value":16.9,"year":"2013"}},{"recordLow":{"value":-12.3,"year":"2011"},"recordHigh":{"value":13.4,"year":"2013"}},{"recordLow":{"value":-13.9,"year":"1966"},"recordHigh":{"value":11.3,"year":"2025"}},{"recordLow":{"value":-16.2,"year":"1999"},"recordHigh":{"value":13.5,"year":"2010"}},{"recordLow":{"value":-17.1,"year":"1993"},"recordHigh":{"value":15.2,"year":"2010"}},{"recordLow":{"value":-19.4,"year":"1993"},"recordHigh":{"value":14.3,"year":"2010"}},{"recordLow":{"value":-17.6,"year":"1998"},"recordHigh":{"value":11.5,"year":"2008"}},{"recordLow":{"value":-14.0,"year":"1998"},"recordHigh":{"value":10.8,"year":"2022"}},{"recordLow":{"value":-16.1,"year":"1965"},"recordHigh":{"value":9.2,"year":"2010"}},{"recordLow":{"value":-17.8,"year":"1965"},"recordHigh":{"value":14.9,"year":"2010"}},{"recordLow":{"value":-16.4,"year":"1993"},"recordHigh":{"value":9.8,"year":"2010"}},{"recordLow":{"value":-18.9,"year":"1965"},"recordHigh":{"value":8.6,"year":"2010"}},{"recordLow":{"value":-17.5,"year":"1993"},"recordHigh":{"value":10.8,"year":"2025"}},{"recordLow":{"value":-18.0,"year":"1993"},"recordHigh":{"value":8.8,"year":"1995"}},{"recordLow":{"value":-18.4,"year":"1993"},"recordHigh":{"value":7.0,"year":"1974"}},{"recordLow":{"value":-22.2,"year":"1998"},"recordHigh":{"value":9.6,"year":"2024"}},{"recordLow":{"value":-26.3,"year":"1998"},"recordHigh":{"value":9.4,"year":"2024"}},{"recordLow":{"value":-18.0,"year":"2004"},"recordHigh":{"value":10.8,"year":"2008"}},{"recordLow":{"value":-16.8,"year":"1999"},"recordHigh":{"value":7.8,"year":"1969"}},{"recordLow":{"value":-21.5,"year":"1999"},"recordHigh":{"value":10.0,"year":"1969"}},{"recordLow":{"value":-23.0,"year":"1999"},"recordHigh":{"value":8.9,"year":"1969"}},{"recordLow":{"value":-22.8,"year":"1959"},"recordHigh":{"value":11.1,"year":"1969"}},{"recordLow":{"value":-21.1,"year":"1959"},"recordHigh":{"value":12.2,"year":"1969"}},{"recordLow":{"value":-21.1,"year":"1967"},"recordHigh":{"value":9.4,"year":"2005"}},{"recordLow":{"value":-26.0,"year":"1998"},"recordHigh":{"value":10.3,"year":"2021"}}],"12":[{"recordLow":{"value":-27.8,"year":"1998"},"recordHigh":{"value":8.1,"year":"2012"}},{"recordLow":{"value":-27.3,"year":"2010"},"recordHigh":{"value":8.5,"year":"2009"}},{"recordLow":{"value":-19.3,"year":"2010"},"recordHigh":{"value":7.5,"year":"2009"}},{"recordLow":{"value":-18.0,"year":"1973"},"recordHigh":{"value":6.2,"year":"2008"}},{"recordLow":{"value":-26.1,"year":"1959"},"recordHigh":{"value":7.0,"year":"2008"}},{"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":9.3,"year":"2008"}},{"recordLow":{"value":-32.2,"year":"1959"},"recordHigh":{"value":8.5,"year":"2015"}},{"recordLow":{"value":-30.0,"year":"1959"},"recordHigh":{"value":7.2,"year":"2008"}},{"recordLow":{"value":-28.9,"year":"1959"},"recordHigh":{"value":7.0,"year":"2006"}},{"recordLow":{"value":-23.9,"year":"1968"},"recordHigh":{"value":5.6,"year":"2006"}},{"recordLow":{"value":-25.0,"year":"1968"},"recordHigh":{"value":3.1,"year":"2006"}},{"recordLow":{"value":-27.8,"year":"1959"},"recordHigh":{"value":4.8,"year":"2025"}},{"recordLow":{"value":-27.2,"year":"1963"},"recordHigh":{"value":4.7,"year":"1999"}},{"recordLow":{"value":-26.1,"year":"1963"},"recordHigh":{"value":3.0,"year":"2000"}},{"recordLow":{"value":-30.3,"year":"1997"},"recordHigh":{"value":7.8,"year":"2006"}},{"recordLow":{"value":-33.2,"year":"1997"},"recordHigh":{"value":8.7,"year":"2006"}},{"recordLow":{"value":-28.8,"year":"1997"},"recordHigh":{"value":8.1,"year":"2017"}},{"recordLow":{"value":-26.8,"year":"1994"},"recordHigh":{"value":3.5,"year":"2019"}},{"recordLow":{"value":-29.9,"year":"1994"},"recordHigh":{"value":5.2,"year":"2019"}},{"recordLow":{"value":-30.2,"year":"1994"},"recordHigh":{"value":4.5,"year":"2015"}},{"recordLow":{"value":-28.8,"year":"1994"},"recordHigh":{"value":8.9,"year":"2015"}},{"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":7.2,"year":"2015"}},{"recordLow":{"value":-25.0,"year":"1967"},"recordHigh":{"value":6.6,"year":"2019"}},{"recordLow":{"value":-30.0,"year":"1967"},"recordHigh":{"value":8.7,"year":"2015"}},{"recordLow":{"value":-25.0,"year":"1969"},"recordHigh":{"value":4.6,"year":"2015"}},{"recordLow":{"value":-28.3,"year":"1996"},"recordHigh":{"value":4.0,"year":"2009"}},{"recordLow":{"value":-33.1,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"recordLow":{"value":-29.3,"year":"1996"},"recordHigh":{"value":5.0,"year":"2011"}},{"recordLow":{"value":-30.0,"year":"2002"},"recordHigh":{"value":3.9,"year":"2017"}},{"recordLow":{"value":-28.5,"year":"1996"},"recordHigh":{"value":4.2,"year":"2023"}},{"recordLow":{"value":-26.1,"year":"1969"},"recordHigh":{"value":2.8,"year":"1970"}}]},"summary":{"tempNormal":-5.0,"tempMean":-6.8,"tempAnomaly":-3.0,"precipNormal":45.0,"precipTotal":17.0,"precipPercent":38.0},"updatedAt":"2026-12-08T17:54:35+00:00"}</script>
   <script>
     'use strict';
     const DATA_URL = 'https://raw.githubusercontent.com/dxennu/Pages/main/data/tula.json';
     const SNAPSHOT = JSON.parse(document.getElementById('snapshot').textContent);
+    const DAILY_NORMALS = JSON.parse(document.getElementById('daily-normals').textContent);
     const byId = id => document.getElementById(id);
     const chart = byId('chart');
     const daySelect = byId('day');
@@ -260,7 +351,8 @@
     const archiveURL = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
       ? new URL('tula-archive.json', DATA_URL) : new URL('data/tula-archive.json', document.baseURI);
     const recordMonth = byId('record-month');
-    const fields = ['min', 'mean', 'max', 'anomaly', 'precip'];
+    const temperatures = ['min', 'mean', 'max'];
+    const fields = [...temperatures, 'anomaly', 'precip'];
     const number = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 1, maximumFractionDigits: 1});
     const shortNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
     const monthFormat = new Intl.DateTimeFormat('ru-RU', {month: 'long', year: 'numeric', timeZone: 'UTC'});
@@ -279,6 +371,7 @@
     let archiveMonth = '';
     let archiveYears = {};
     let comparisonDays = [];
+    let normalDays = [];
 
     const monthName = new Intl.DateTimeFormat('ru-RU', {month: 'long', timeZone: 'UTC'});
     for (let month = 1; month <= 12; month++) {
@@ -314,6 +407,15 @@
     }
     function temperature(value) {
       return Number.isFinite(value) ? valueText(value) + ' °C' : '—';
+    }
+    function dailyTemperatures(row, normal = false) {
+      if (!temperatures.some(key => Number.isFinite(row?.[key]))) return '—';
+      const labels = {min: 'мин.', mean: 'сред.', max: 'макс.'};
+      return temperatures.map(key => {
+        const prefix = normal && key !== 'mean' ? '≈' : '';
+        const reading = Number.isFinite(row[key]) ? prefix + valueText(row[key]) + '°' : '—';
+        return labels[key] + '\u00a0' + reading;
+      }).join(' · ');
     }
     function rainfall(value) {
       if (value === 'trace') return 'следы';
@@ -458,14 +560,14 @@
       selected = index;
       daySelect.selectedIndex = index;
       const row = data.days[index];
-      byId('actual').textContent = row.min == null && row.max == null ? '—' :
-        valueText(row.min) + ' / ' + valueText(row.max) + ' °C';
+      byId('actual').textContent = dailyTemperatures(row);
+      byId('day-normal').textContent = dailyTemperatures(normalDays[index], true);
       byId('day-precip').textContent = rainfall(row.precip);
       const recordText = r => r ? valueText(r.value) + '° (' + r.year + ')' : '—';
       byId('historical').textContent = recordText(row.recordLow) + ' / ' + recordText(row.recordHigh);
       const past = comparisonDays[index];
       byId('comparison-reading').textContent = !comparisonSelect.value ? '' : past
-        ? 'Мин. ' + temperature(past.min) + ' · макс. ' + temperature(past.max) + ' · осадки ' + rainfall(past.precip)
+        ? dailyTemperatures(past) + ' · осадки ' + rainfall(past.precip)
         : 'За этот день наблюдений нет';
       if (marker) {
         marker.setAttribute('x1', xAt(index));
@@ -514,6 +616,39 @@
       }
       chart.append(axis);
     }
+    function drawTemperatures(rows, kind, yAt) {
+      if (!rows.length) return;
+      for (const key of temperatures) {
+        const group = svg('g', {class: 'temperatures ' + kind,
+          'data-series': kind === 'current' ? key : kind + '-' + key, color: 'var(--' + kind + '-' + key + ')'});
+        const line = svg('path', {});
+        group.append(line);
+        const commands = [];
+        let next = 'M';
+        rows.forEach((row, i) => {
+          const value = row?.[key];
+          if (!Number.isFinite(value)) { next = 'M'; return; }
+          const x = xAt(i), y = yAt(value);
+          commands.push(next + x.toFixed(2) + ' ' + y.toFixed(2));
+          next = 'L';
+          if (kind !== 'normal') {
+            group.append(svg('circle', {cx: x, cy: y, r: kind === 'current' ? 1.8 : 1, fill: 'currentColor'}));
+          }
+        });
+        line.setAttribute('d', commands.join(' '));
+        chart.append(group);
+      }
+    }
+    function drawRecords(yAt) {
+      for (const [key, color] of [['recordLow', 'min'], ['recordHigh', 'max']]) {
+        const group = svg('g', {'data-series': key, fill: 'var(--current-' + color + ')'});
+        data.days.forEach((row, i) => {
+          const value = row[key]?.value;
+          if (Number.isFinite(value)) group.append(svg('circle', {cx: xAt(i), cy: yAt(value), r: 2.7}));
+        });
+        chart.append(group);
+      }
+    }
     function drawChart() {
       const box = chart.getBoundingClientRect();
       plotWidth = box.width;
@@ -522,15 +657,19 @@
       chart.setAttribute('viewBox', '0 0 ' + plotWidth + ' ' + h);
       chart.replaceChildren();
       marker = null;
-      const samples = [...data.days, ...comparisonDays].flatMap(r => [r?.min, r?.max, r?.recordLow?.value, r?.recordHigh?.value]).filter(Number.isFinite);
+      const samples = [...normalDays, ...data.days, ...comparisonDays]
+        .flatMap(row => [row?.min, row?.mean, row?.max, row?.recordLow?.value, row?.recordHigh?.value]).filter(Number.isFinite);
       if (!samples.length) {
         chart.append(svg('text', {x: '50%', y: '50%', 'text-anchor': 'middle'}, 'Данных за этот месяц пока нет'));
         return;
       }
       const min = Math.min(...samples), max = Math.max(...samples);
       const tick = max - min > 55 ? 10 : 5;
-      const bottom = Math.floor((min - 1) / tick) * tick, top = Math.ceil((max + 1) / tick) * tick;
+      const bottom = Math.floor(min / tick) * tick, top = Math.max(bottom + tick, Math.ceil(max / tick) * tick);
       const yAt = v => margin.top + (top - v) * (h - margin.top - margin.bottom) / (top - bottom);
+      const baseline = h - margin.bottom;
+      chart.append(svg('rect', {class: 'plot-area', x: margin.left, y: margin.top,
+        width: plotWidth - margin.left - margin.right, height: baseline - margin.top}));
       chart.append(svg('text', {x: 2, y: 13}, '°C'));
       for (let v = bottom; v <= top; v += tick) {
         const y = yAt(v);
@@ -539,33 +678,19 @@
       }
       drawRain(h);
       const n = data.days.length;
-      const labels = [1,5,10,15,20,25,n];
-      for (const day of labels) chart.append(svg('text', {x: xAt(day - 1), y: h - 5, 'text-anchor': 'middle'}, day));
-      marker = svg('line', {x1: xAt(selected), x2: xAt(selected), y1: margin.top, y2: h - margin.bottom, class: 'marker'});
-      chart.append(marker);
-      for (const [key, color, kind, rows] of [
-        ['min','#82a9bf','comparison',comparisonDays], ['max','#cb9585','comparison',comparisonDays],
-        ['recordLow','#427e9e','record',data.days], ['recordHigh','#b36853','record',data.days],
-        ['min','#266d98','current',data.days], ['max','#ae4a32','current',data.days]
-      ]) {
-        if (!rows.length) continue;
-        const isRecord = kind === 'record', isPast = kind === 'comparison';
-        const line = svg('path', {fill: 'none', stroke: color, 'stroke-width': isPast ? 1.3 : isRecord ? 1.5 : 2.6, 'stroke-linejoin': 'round'});
-        if (isRecord) line.setAttribute('stroke-dasharray', '4 4');
-        const group = svg('g', {'data-series': isPast ? 'comparison-' + key : key});
-        group.append(line);
-        let path = '', next = 'M';
-        rows.forEach((row, i) => {
-          const v = isRecord ? row[key]?.value : row?.[key];
-          if (!Number.isFinite(v)) { next = 'M'; return; }
-          const x = xAt(i), y = yAt(v);
-          path += next + x.toFixed(2) + ' ' + y.toFixed(2) + ' ';
-          next = 'L';
-          group.append(svg('circle', {cx: x, cy: y, r: isPast ? 1.2 : isRecord ? 2 : 3.2, fill: isRecord ? 'white' : color, stroke: color}));
-        });
-        line.setAttribute('d', path);
-        chart.append(group);
+      for (let day = 1; day <= n; day++) {
+        const x = xAt(day - 1);
+        chart.append(svg('line', {x1: x, x2: x, y1: baseline, y2: baseline + 4, class: 'day-tick'}));
+        if (dayWidth() >= 18 || day === 1 || day === n || (day % 5 === 0 && n - day > 2)) {
+          chart.append(svg('text', {x, y: h - 8, 'text-anchor': 'middle', class: 'day-label'}, day));
+        }
       }
+      drawTemperatures(normalDays, 'normal', yAt);
+      drawTemperatures(comparisonDays, 'comparison', yAt);
+      drawRecords(yAt);
+      drawTemperatures(data.days, 'current', yAt);
+      marker = svg('line', {x1: xAt(selected), x2: xAt(selected), y1: margin.top, y2: baseline, class: 'marker'});
+      chart.append(marker);
     }
     function display(snapshot) {
       const keep = picked && data?.month === snapshot.month;
@@ -574,6 +699,8 @@
       }
       if (snapshot.recordCalendar) recordCalendar = snapshot.recordCalendar;
       data = snapshot;
+      const normal = DAILY_NORMALS[data.month.slice(-2)];
+      normalDays = data.days.map((_, i) => ({min: normal.min[i], mean: normal.mean[i], max: normal.max[i]}));
       if (archiveMonth !== data.month) loadArchive(data.month);
       const month = monthFormat.format(dateOf(0));
       byId('month').textContent = month[0].toLocaleUpperCase('ru') + month.slice(1);
@@ -628,7 +755,7 @@
       const year = comparisonSelect.value;
       comparisonDays = (archiveYears[year] ?? []).slice(0, data.days.length);
       byId('comparison-key').hidden = !year;
-      byId('comparison-key-text').textContent = year ? year + ' · тонкие линии и узкие столбики' : '';
+      byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
       drawChart();
       showDay(selected);
     });
