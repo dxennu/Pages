@@ -25,6 +25,7 @@
     .card { background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
     .monitor-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(285px, 26vw, 330px); gap: 16px; align-items: start }
     .month-column, .side-column { display: grid; align-content: start; min-width: 0; gap: 16px }
+    .observations-card { width: min(100%, 522px); min-width: 0; justify-self: start }
     .record-card .section-head { align-items: center; padding: 16px 14px; gap: 8px }
     .record-card h2 { font-size: 20px }
     .record-card select { font-size: 14px }
@@ -33,15 +34,13 @@
     .section-head { padding: 17px 20px 14px; display: flex; align-items: end; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap }
     .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px }
     .coverage { font-size: 14px; color: var(--accent); font-weight: 550 }
-    .table-frame { min-width: 0; overflow-x: auto; border-top: 1px solid var(--line) }
     table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
     th, td { padding: 6px clamp(6px, 2vw, 24px); border-bottom: 1px solid #e8eeeb }
     thead th { position: sticky; top: 0; z-index: 1; background: #f2f6f4; border-bottom-color: var(--line); font-size: 13px; font-weight: 600; color: var(--muted) }
     thead small { font-size: inherit; font-weight: 400 }
     tbody td, tbody th { font-size: 15px }
-    .table-frame :is(th, td), .record-table :is(th, td) { padding: 0 clamp(5px, 1.2vw, 18px); font-size: 13px; line-height: 1.15 }
-    .record-table :is(th, td) { padding-inline: 9px }
-    .table-frame thead th, .record-table thead th { padding-block: 5px }
+    .record-table :is(th, td) { padding: 0 9px; font-size: 13px; line-height: 1.15 }
+    .record-table thead th { padding-block: 5px }
     tbody tr:last-child > * { border-bottom: 0 }
     th:first-child { text-align: left }
     tbody th { font-weight: 550 }
@@ -49,6 +48,16 @@
     tr.latest { background: #eef6f2 }
     tr.latest th { box-shadow: inset 3px 0 var(--accent) }
     .pending, td.missing { color: #758388 }
+    .table-frame { min-width: 0; overflow-x: auto }
+    .table-frame table { table-layout: fixed; border-collapse: collapse; font: 700 13px/17px Arial, Helvetica, sans-serif; font-variant-numeric: tabular-nums; color: #282828 }
+    .table-frame .day-column { width: 12% }
+    .table-frame .rain-column { width: 15% }
+    .table-frame :is(th, td) { padding: 1px 3px; border: 1px solid #282828; text-align: center; font: inherit }
+    .table-frame thead th { position: static; padding: 3px 1px; white-space: normal; color: #282828; background: #f3f6f5 }
+    .table-frame tbody th { color: #282828 }
+    .table-frame :is(.min, .precip, .below-normal) { color: #3333cc }
+    .table-frame :is(.mean, .near-normal) { color: #006600 }
+    .table-frame :is(.max, .above-normal) { color: #ff0000 }
     .plot-card { padding: 17px 20px 15px }
     .legend { display: flex; flex-wrap: wrap; gap: 5px 20px; padding: 0; margin: 12px 0 2px; list-style: none }
     .legend li { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px }
@@ -107,7 +116,7 @@
     .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
     @media (max-width: 860px) {
       .monitor-layout { grid-template-columns: minmax(0, 1fr) }
-      .table-frame tbody :is(th, td), .record-table tbody :is(th, td) { padding-block: 1px; font-size: 14px }
+      .record-table tbody :is(th, td) { padding-block: 1px; font-size: 14px }
     }
     @media (max-width: 630px) {
       main { padding: 17px 9px }
@@ -116,8 +125,8 @@
       thead small { display: block; font-size: 11px }
       th, td { padding: 7px 5px }
       thead th { font-size: 12px } tbody td, tbody th { font-size: 14px }
-      .table-frame :is(th, td) { padding-inline: 3px }
-      .table-frame thead th { font-size: 12px; white-space: normal }
+      .table-frame :is(th, td) { padding-inline: 1px }
+      .table-frame thead th { font-size: clamp(10px, 3vw, 12px); line-height: 15px }
       .legend { gap: 4px 12px } .detail { column-gap: 12px }
     }
   </style>
@@ -140,11 +149,22 @@
           <div class="table-frame" tabindex="0" role="region" aria-label="Таблица погоды за месяц">
             <table>
               <caption class="sr">Наблюдения метеостанции Тула по дням месяца</caption>
-              <thead><tr>
-                <th scope="col">День</th><th scope="col" class="cold">Мин. <small>°C</small></th>
-                <th scope="col">Средняя <small>°C</small></th><th scope="col" class="warm">Макс. <small>°C</small></th>
-                <th scope="col">От нормы <small>°C</small></th><th scope="col">Осадки <small>мм</small></th>
-              </tr></thead>
+              <colgroup><col class="day-column"></colgroup>
+              <colgroup span="4"></colgroup>
+              <colgroup><col class="rain-column"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">День</th>
+                  <th scope="colgroup" colspan="4">Температура воздуха, °C</th>
+                  <th scope="col" rowspan="2">Осадки, мм</th>
+                </tr>
+                <tr>
+                  <th scope="col" class="min">Минимум</th>
+                  <th scope="col" class="mean">Средняя</th>
+                  <th scope="col" class="max">Максимум</th>
+                  <th scope="col">От нормы</th>
+                </tr>
+              </thead>
               <tbody id="rows"></tbody>
             </table>
           </div>
@@ -569,10 +589,18 @@
         tr.append(day);
         for (const key of fields) {
           const cell = tr.insertCell();
-          cell.textContent = valueText(row[key], key !== 'precip');
-          if (row[key] == null) cell.className = 'missing';
-          else if (key === 'min') cell.className = 'cold';
-          else if (key === 'max') cell.className = 'warm';
+          const value = row[key];
+          if (value == null) {
+            cell.className = 'missing';
+            cell.textContent = published ? '—' : '';
+            cell.setAttribute('aria-label', 'Нет данных');
+          } else {
+            cell.textContent = valueText(value, key !== 'precip');
+            cell.className = key;
+            if (key === 'anomaly') {
+              cell.classList.add(value < -1 ? 'below-normal' : value > 1 ? 'above-normal' : 'near-normal');
+            }
+          }
         }
         rows.append(tr);
         options.append(new Option(dayFormat.format(dateOf(index)), String(index)));
