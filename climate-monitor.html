@@ -29,7 +29,7 @@
       grid-template-areas: "observations chart records";
     }
     .observations-card { grid-area: observations; width: min(100%, 522px); min-width: 0 }
-    .chart-column { grid-area: chart; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0 }
+    .chart-column { grid-area: chart; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; container-type: inline-size }
     .record-card { grid-area: records; min-width: 0 }
     .record-card .section-head { align-items: center; padding: 14px 12px 10px; gap: 5px 8px }
     .record-card h2 { font-size: 18px }
@@ -88,7 +88,7 @@
     #chart .rain-trace { fill: white; stroke: var(--rain) }
     #chart .comparison-rain .rain-bar { fill: #d3e6df; stroke: #87afa1; stroke-width: .7 }
     #chart .comparison-rain .rain-trace { stroke: #87afa1 }
-    #chart { display: block; width: 100%; aspect-ratio: 1.9; min-height: 235px; max-height: 435px; background: #eaf4f6; border-radius: 4px }
+    #chart { display: block; width: 100%; aspect-ratio: 1.9; min-height: 235px; max-height: 435px; background: #eaf4f6; border-radius: 4px; cursor: crosshair }
     #chart text { fill: #394a50; font: 12px/1 Arial, sans-serif; font-variant-numeric: tabular-nums }
     #chart .plot-area { fill: white; stroke: #9cabb0 }
     #chart .grid { stroke: #cbd1d3 } #chart .zero, #chart .day-tick { stroke: #89979c }
@@ -97,36 +97,49 @@
     #chart .normal path { stroke-width: 1.25 }
     #chart .comparison path { stroke-width: 1.4; stroke-dasharray: 4 3 }
     #chart .marker { stroke: #607975; stroke-dasharray: 3 4; pointer-events: none }
-    .detail { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; padding-top: 10px; font-size: 14px; font-variant-numeric: tabular-nums }
-    .detail span span { color: var(--muted) }
-    .day-temperatures { display: flex; flex-wrap: wrap; gap: 3px 20px; width: 100% }
-    .norm-source { margin-top: 8px; color: var(--muted); font-size: 13px }
-    .norm-source summary { cursor: pointer; width: fit-content }
-    .norm-source p { margin-top: 4px; max-width: 70ch }
-    .compare-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-top: 12px; font-size: 14px }
+    .chart-frame { position: relative }
+    .chart-tip {
+      position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none;
+      width: max-content; max-width: calc(100% - 8px); padding: 6px 8px;
+      border: 1px solid #adbfbc; border-radius: 5px; background: #fff; box-shadow: 0 2px 7px #263e4224;
+      font: 11px/1.35 Arial, sans-serif; font-variant-numeric: tabular-nums;
+    }
+    .chart-tip > strong { font-size: 12px }
+    .chart-tip table { margin: 3px 0; border-collapse: collapse }
+    .chart-tip :is(th, td) { position: static; padding: 1px 0 1px 7px; border: 0; background: transparent; font: inherit; text-align: right }
+    .chart-tip th:first-child { padding-left: 0; text-align: left; color: var(--muted) }
+    .chart-tip thead th { font-weight: 600 }
+    .chart-tip :is(th, td):nth-child(2), .tip-low { color: var(--current-min) }
+    .chart-tip :is(th, td):nth-child(3) { color: var(--current-mean) }
+    .chart-tip :is(th, td):nth-child(4), .tip-high { color: var(--current-max) }
+    .chart-tip :is(th, td):nth-child(5) { color: var(--rain) }
+    .tip-records { display: flex; flex-wrap: wrap; gap: 1px 8px; border-top: 1px solid var(--line); padding-top: 3px; color: var(--muted) }
+    .tip-records span { min-width: 0; overflow-wrap: anywhere }
+    .compare-controls { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-top: 8px; font-size: 14px }
     .compare-controls label { font-weight: 600 }
     .compare-controls select { min-width: 5em }
-    .compare-controls output, .compare-status { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
-    .compare-status { margin-top: 6px }
+    .compare-status { margin-top: 6px; color: var(--muted); font-size: 13px }
     .compare-status button { color: var(--accent); font: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer }
-    .summary-card { display: flex; flex-wrap: wrap; column-gap: 24px; padding: 15px; font-variant-numeric: tabular-nums }
-    .summary-card > h2, .summary-period { flex-basis: 100% }
+    .summary-card { width: 100%; justify-self: start; padding: 12px 14px; font-variant-numeric: tabular-nums }
+    .summary-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px }
+    .summary-metrics { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line) }
+    .summary-temperature { grid-column: 1 / -1 }
     .summary-card h2 { font-size: 20px }
     .summary-card h3 { margin: 0 0 6px; font-size: 14px }
     .summary-period, .extreme-date { color: var(--muted); font-size: 12px }
-    .summary-part { flex: 1 1 230px; min-width: 0; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
     .summary-value { display: block; font-size: 23px; font-weight: 650; letter-spacing: -.035em; line-height: 1.15 }
     .summary-facts { margin: 7px 0 0; font-size: 13px }
     .summary-facts div { display: flex; justify-content: space-between; gap: 6px }
     .summary-facts dt, .rain-facts { color: var(--muted) }
     .summary-facts dd { margin: 0; font-weight: 600 }
-    .extremes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px }
+    .extremes { display: grid; align-content: start; gap: 6px }
     .extremes p { font-size: 12px; color: var(--muted) }
-    .extremes b { display: block; font-size: 16px; line-height: 1.2 }
-    .rain-summary { display: flex; align-items: center; gap: 14px }
-    .rain-ring { --share: 0%; --rest: var(--rain-track); display: grid; place-items: center; width: 76px; height: 76px; flex: none; border-radius: 50%; background: conic-gradient(var(--rain) 0 var(--share), var(--rest) var(--share) 100%) }
+    .extremes b { font-size: 16px; line-height: 1.2 }
+    .extreme-date { display: block }
+    .rain-summary { display: flex; align-items: center; gap: 8px }
+    .rain-ring { --share: 0%; --rest: var(--rain-track); display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: 50%; background: conic-gradient(var(--rain) 0 var(--share), var(--rest) var(--share) 100%) }
     .rain-ring[data-over] { --rest: var(--rain-extra) }
-    .rain-ring span { display: grid; place-content: center; width: 58px; height: 58px; border-radius: 50%; background: white; text-align: center; font-size: 16px; font-weight: 650; line-height: 1.1 }
+    .rain-ring span { display: grid; place-content: center; width: 45px; height: 45px; border-radius: 50%; background: white; text-align: center; font-size: 14px; font-weight: 650; line-height: 1.1 }
     .rain-ring small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500 }
     .rain-amount { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px }
     .rain-amount small { color: var(--muted); font-size: 11px }
@@ -140,6 +153,14 @@
     :focus-visible { outline: 2px solid #18788b; outline-offset: -2px }
     .notice { margin: 0 0 12px; color: #805c28; font-size: 14px }
     .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+    @container (min-width: 510px) {
+      .summary-card { width: 95% }
+      .summary-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto }
+      .summary-temperature { grid-column: auto }
+    }
+    @container (min-width: 650px) {
+      .extreme-date { display: inline; margin-left: 5px }
+    }
     @media (max-width: 1199px) {
       .monitor-layout {
         grid-template-columns: minmax(375px, .82fr) minmax(0, 1fr);
@@ -160,7 +181,7 @@
       thead th { font-size: 12px } tbody td, tbody th { font-size: 14px }
       .table-frame :is(th, td) { padding-inline: 1px }
       .table-frame thead th { font-size: clamp(10px, 3vw, 12px); line-height: 15px }
-      .legend { gap: 4px 12px } .detail { column-gap: 12px }
+      .legend { gap: 4px 12px }
     }
   </style>
 </head>
@@ -213,56 +234,59 @@
             <li><i class="key rain" aria-hidden="true"></i>Осадки (правая шкала)</li>
             <li id="comparison-key" hidden><i class="key comparison" aria-hidden="true"></i><span id="comparison-key-text"></span></li>
           </ul>
-          <figure>
-            <svg id="chart" role="img" aria-labelledby="plot-heading" aria-describedby="chart-desc"></svg>
-            <p id="chart-desc" class="sr">Слева температура в градусах Цельсия. Синие линии показывают минимум, зелёные — среднюю, красные — максимум за метеосутки. Толстые линии показывают наблюдения, тонкие — нормы. Синие и красные точки отмечают абсолютные рекорды для каждой даты. Справа шкала суточных осадков в миллиметрах. Полый кружок у нуля обозначает следы осадков. Выберите день, чтобы прочитать значения.</p>
-            <figcaption class="detail">
-              <select id="day" aria-label="День для сравнения температур"></select>
-              <span><span>Осадки</span> <b id="day-precip"></b></span>
-              <span><span>Рекорды</span> <b id="historical"></b></span>
-              <div class="day-temperatures">
-                <span><span>Наблюдения</span> <b id="actual"></b></span>
-                <span><span>Норма</span> <b id="day-normal"></b></span>
-              </div>
-            </figcaption>
+          <figure class="chart-frame">
+            <svg id="chart" tabindex="0" role="slider" aria-label="День на графике температуры и осадков"
+              aria-describedby="chart-desc" aria-valuemin="1" aria-valuemax="31" aria-valuenow="1"></svg>
+            <div class="chart-tip" id="chart-tip" aria-hidden="true" hidden>
+              <strong id="tip-date"></strong>
+              <table>
+                <thead><tr><th></th><th scope="col">Мин.</th><th scope="col">Сред.</th><th scope="col">Макс.</th><th scope="col">Осадки</th></tr></thead>
+                <tbody>
+                  <tr id="tip-actual"><th scope="row">Факт</th><td></td><td></td><td></td><td></td></tr>
+                  <tr id="tip-normal"><th scope="row">Норма</th><td></td><td></td><td></td><td></td></tr>
+                  <tr id="tip-comparison" hidden><th scope="row"></th><td></td><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+              <p class="tip-records">Рекорды <span class="tip-low" id="tip-low"></span><span class="tip-high" id="tip-high"></span></p>
+            </div>
+            <figcaption id="chart-desc" class="sr">Слева температура в градусах Цельсия, справа осадки в миллиметрах. Синий, зелёный и красный показывают минимум, среднюю и максимум. Толстые линии — наблюдения, тонкие — нормы, точки — суточные рекорды. Полый кружок у нуля обозначает следы осадков. Наведите указатель или коснитесь дня. Клавиши со стрелками перемещают по дням, Escape закрывает подсказку.</figcaption>
           </figure>
-          <details class="norm-source">
-            <summary>Как получены нормы</summary>
-            <p>Тонкие линии показывают многолетние нормы для каждого календарного дня. Средняя норма равна фактической среднесуточной температуре минус опубликованное отклонение. Нормы минимума и максимума сняты с тонких линий на графиках Тулы за 2024 и 2025 годы. Эти два значения отмечены знаком ≈, точность считывания около 0,2 °C. <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">График и таблица источника</a>.</p>
-          </details>
           <div class="compare-controls">
             <label for="comparison-year">Год для сравнения</label>
             <select id="comparison-year" autocomplete="off" disabled><option value="" selected>—</option></select>
-            <output id="comparison-reading" for="comparison-year day" aria-label="Наблюдения за выбранный прошлый год" aria-live="off"></output>
           </div>
           <p class="compare-status" id="comparison-status" role="status" hidden><span></span>
             <button type="button" id="archive-retry" hidden>Повторить</button>
           </p>
         </section>
         <section class="card summary-card" aria-labelledby="summary-heading">
-          <h2 id="summary-heading">Сводка за месяц</h2>
-          <p class="summary-period" id="summary-period"></p>
-          <div class="summary-part">
-            <h3>Средняя температура</h3>
-            <strong class="summary-value" id="summary-mean">—</strong>
-            <dl class="summary-facts">
-              <div><dt>Норма месяца</dt><dd id="summary-normal">—</dd></div>
-              <div><dt>Отклонение за период</dt><dd id="summary-anomaly">—</dd></div>
-            </dl>
+          <div class="summary-head">
+            <h2 id="summary-heading">Сводка за месяц</h2>
+            <p class="summary-period" id="summary-period"></p>
+          </div>
+          <div class="summary-metrics">
+            <div class="summary-temperature">
+              <h3>Средняя температура</h3>
+              <strong class="summary-value" id="summary-mean">—</strong>
+              <dl class="summary-facts">
+                <div><dt>Норма месяца</dt><dd id="summary-normal">—</dd></div>
+                <div><dt>Отклонение за период</dt><dd id="summary-anomaly">—</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h3>Осадки</h3>
+              <div class="rain-summary">
+                <div class="rain-ring" id="rain-ring" role="img" aria-label="Доля месячной нормы осадков"><span><b id="rain-percent">—</b><small>нормы</small></span></div>
+                <div>
+                  <p class="rain-amount"><strong class="summary-value" id="rain-total">—</strong><small id="rain-total-note"></small></p>
+                  <p class="rain-facts" id="rain-normal"></p>
+                  <p class="rain-facts" id="rain-balance"></p>
+                </div>
+              </div>
+            </div>
             <div class="extremes">
               <div><p>Минимум</p><b class="cold" id="summary-min">—</b><span class="extreme-date" id="min-date"></span></div>
               <div><p>Максимум</p><b class="warm" id="summary-max">—</b><span class="extreme-date" id="max-date"></span></div>
-            </div>
-          </div>
-          <div class="summary-part">
-            <h3>Осадки</h3>
-            <div class="rain-summary">
-              <div class="rain-ring" id="rain-ring" role="img" aria-label="Доля месячной нормы осадков"><span><b id="rain-percent">—</b><small>нормы</small></span></div>
-              <div>
-                <p class="rain-amount"><strong class="summary-value" id="rain-total">—</strong><small id="rain-total-note"></small></p>
-                <p class="rain-facts" id="rain-normal"></p>
-                <p class="rain-facts" id="rain-balance"></p>
-              </div>
             </div>
           </div>
         </section>
@@ -286,6 +310,7 @@
       <span>Источник данных — <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
     </footer>
   </main>
+  <!-- Средняя норма вычислена по отклонению в таблице Тулы. Минимум и максимум сняты с графиков станции за 2024 и 2025 годы с точностью около 0,2 °C. -->
   <script id="daily-normals" type="application/json">
     {
       "01": {
@@ -358,7 +383,7 @@
     const DAILY_NORMALS = JSON.parse(document.getElementById('daily-normals').textContent);
     const byId = id => document.getElementById(id);
     const chart = byId('chart');
-    const daySelect = byId('day');
+    const tip = byId('chart-tip');
     const comparisonSelect = byId('comparison-year');
     const comparisonStatus = byId('comparison-status');
     const archiveURL = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
@@ -377,7 +402,7 @@
     let data;
     let recordCalendar = SNAPSHOT.recordCalendar;
     let selected = 0;
-    let picked = false;
+    let tipY = 0.5;
     let plotWidth = 0;
     let marker;
     let lastAttempt = 0;
@@ -420,15 +445,6 @@
     }
     function temperature(value) {
       return Number.isFinite(value) ? valueText(value) + ' °C' : '—';
-    }
-    function dailyTemperatures(row, normal = false) {
-      if (!temperatures.some(key => Number.isFinite(row?.[key]))) return '—';
-      const labels = {min: 'мин.', mean: 'сред.', max: 'макс.'};
-      return temperatures.map(key => {
-        const prefix = normal && key !== 'mean' ? '≈' : '';
-        const reading = Number.isFinite(row[key]) ? prefix + valueText(row[key]) + '°' : '—';
-        return labels[key] + '\u00a0' + reading;
-      }).join(' · ');
     }
     function rainfall(value) {
       if (value === 'trace') return 'следы';
@@ -540,7 +556,6 @@
       comparisonSelect.replaceChildren(new Option('—', '', true, true));
       comparisonSelect.disabled = true;
       byId('comparison-key').hidden = true;
-      byId('comparison-reading').textContent = '';
       archiveStatus('Загружаем список лет…');
       const monthNumber = month.slice(-2);
       const currentYear = Number(month.slice(0, 4));
@@ -569,23 +584,65 @@
         if (archiveMonth === month) archiveStatus('Не удалось загрузить архив за этот месяц.', true);
       } finally { clearTimeout(timer); }
     }
-    function showDay(index) {
-      selected = index;
-      daySelect.selectedIndex = index;
-      const row = data.days[index];
-      byId('actual').textContent = dailyTemperatures(row);
-      byId('day-normal').textContent = dailyTemperatures(normalDays[index], true);
-      byId('day-precip').textContent = rainfall(row.precip);
-      const recordText = r => r ? valueText(r.value) + '° (' + r.year + ')' : '—';
-      byId('historical').textContent = recordText(row.recordLow) + ' / ' + recordText(row.recordHigh);
-      const past = comparisonDays[index];
-      byId('comparison-reading').textContent = !comparisonSelect.value ? '' : past
-        ? dailyTemperatures(past) + ' · осадки ' + rainfall(past.precip)
-        : 'За этот день наблюдений нет';
-      if (marker) {
-        marker.setAttribute('x1', xAt(index));
-        marker.setAttribute('x2', xAt(index));
+    function updateDay() {
+      const current = data.days[selected];
+      const date = fullDate.format(dateOf(selected));
+      byId('tip-date').textContent = date;
+      const description = [date.replace(/\.$/, '')];
+      for (const [id, label, row] of [
+        ['tip-actual', 'Факт', current], ['tip-normal', 'Норма', normalDays[selected]],
+        ['tip-comparison', comparisonSelect.value, comparisonDays[selected]]
+      ]) {
+        const tr = byId(id);
+        tr.hidden = !label;
+        if (!label) continue;
+        const normal = id === 'tip-normal';
+        const values = temperatures.map(key => {
+          if (!Number.isFinite(row?.[key])) return '—';
+          return (normal && key !== 'mean' ? '≈' : '') + valueText(row[key]) + '°';
+        });
+        const rain = rainfall(row?.precip);
+        [label, ...values, rain].forEach((value, i) => { tr.cells[i].textContent = value; });
+        description.push(label + ', минимум ' + values[0] + ', средняя ' + values[1] + ', максимум ' + values[2] +
+          (normal ? '' : ', осадки ' + rain));
       }
+      const recordText = r => Number.isFinite(r?.value) ? valueText(r.value) + '° (' + r.year + ')' : '—';
+      const low = recordText(current.recordLow), high = recordText(current.recordHigh);
+      byId('tip-low').textContent = low;
+      byId('tip-high').textContent = high;
+      description.push('Рекордный минимум ' + low + ', максимум ' + high);
+      chart.setAttribute('aria-valuenow', selected + 1);
+      chart.setAttribute('aria-valuetext', description.join('. '));
+    }
+    function positionTip() {
+      if (tip.hidden || !marker) return;
+      const x = xAt(selected), height = chart.viewBox.baseVal.height;
+      function beside(point, extent, size) {
+        const after = point + 10;
+        const start = after + size <= extent - 4 ? after : point - 10 - size;
+        return Math.round(Math.max(4, Math.min(start, extent - size - 4)));
+      }
+      const left = beside(x, plotWidth, tip.offsetWidth);
+      const top = beside(tipY * height, height, tip.offsetHeight);
+      tip.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+      marker.setAttribute('x1', x);
+      marker.setAttribute('x2', x);
+      marker.setAttribute('visibility', 'visible');
+    }
+    function showDay(index, relativeY) {
+      if (!marker) return;
+      const day = Math.max(0, Math.min(index, data.days.length - 1));
+      if (day !== selected) {
+        selected = day;
+        updateDay();
+      }
+      tipY = relativeY;
+      tip.hidden = false;
+      positionTip();
+    }
+    function hideTip() {
+      tip.hidden = true;
+      marker?.setAttribute('visibility', 'hidden');
     }
     function drawRain(height) {
       const amounts = [...data.days, ...comparisonDays].map(row => row?.precip).filter(Number.isFinite);
@@ -607,7 +664,7 @@
         axis.append(svg('text', {x: right + 7, y: y + 4}, shortNumber.format(mm)));
       }
       const space = Math.min(20, dayWidth() * 0.66);
-      function drawBars(rows, series, year, width, offset) {
+      function drawBars(rows, series, width, offset) {
         const bars = svg('g', {'data-series': series, class: series === 'comparison-precip' ? 'comparison-rain' : 'current-rain'});
         rows.forEach((row, i) => {
           const amount = row?.precip;
@@ -616,16 +673,15 @@
           const bar = amount === 'trace' ? svg('circle', {cx: x, cy: baseline, r: Math.min(2, width / 2), class: 'rain-trace'}) :
             svg('rect', {x: x - width / 2, y: baseline - amount * pixelsPerMm,
               width, height: amount * pixelsPerMm, class: 'rain-bar'});
-          bar.append(svg('title', {}, dayFormat.format(dateOf(i)) + ' ' + year + ' · ' + rainfall(amount)));
           bars.append(bar);
         });
         chart.append(bars);
       }
       if (comparisonDays.length) {
-        drawBars(comparisonDays, 'comparison-precip', comparisonSelect.value, space * 0.32, space * 0.34);
-        drawBars(data.days, 'precip', data.month.slice(0, 4), space * 0.56, -space * 0.22);
+        drawBars(comparisonDays, 'comparison-precip', space * 0.32, space * 0.34);
+        drawBars(data.days, 'precip', space * 0.56, -space * 0.22);
       } else {
-        drawBars(data.days, 'precip', data.month.slice(0, 4), space, 0);
+        drawBars(data.days, 'precip', space, 0);
       }
       chart.append(axis);
     }
@@ -673,6 +729,7 @@
       const samples = [...normalDays, ...data.days, ...comparisonDays]
         .flatMap(row => [row?.min, row?.mean, row?.max, row?.recordLow?.value, row?.recordHigh?.value]).filter(Number.isFinite);
       if (!samples.length) {
+        hideTip();
         chart.append(svg('text', {x: '50%', y: '50%', 'text-anchor': 'middle'}, 'Данных за этот месяц пока нет'));
         return;
       }
@@ -702,11 +759,13 @@
       drawTemperatures(comparisonDays, 'comparison', yAt);
       drawRecords(yAt);
       drawTemperatures(data.days, 'current', yAt);
-      marker = svg('line', {x1: xAt(selected), x2: xAt(selected), y1: margin.top, y2: baseline, class: 'marker'});
+      marker = svg('line', {y1: margin.top, y2: baseline, class: 'marker', visibility: 'hidden'});
       chart.append(marker);
+      updateDay();
+      positionTip();
     }
     function display(snapshot) {
-      const keep = picked && data?.month === snapshot.month;
+      if (data?.month !== snapshot.month) hideTip();
       if (!data || (data.month !== snapshot.month && recordMonth.value === data.month.slice(-2))) {
         recordMonth.value = snapshot.month.slice(-2);
       }
@@ -718,7 +777,7 @@
       const month = monthFormat.format(dateOf(0));
       byId('month').textContent = month[0].toLocaleUpperCase('ru') + month.slice(1);
       let latest = -1;
-      const rows = document.createDocumentFragment(), options = document.createDocumentFragment();
+      const rows = document.createDocumentFragment();
       data.days.forEach((row, index) => {
         const tr = document.createElement('tr');
         const published = fields.some(key => row[key] != null);
@@ -743,34 +802,41 @@
           }
         }
         rows.append(tr);
-        options.append(new Option(dayFormat.format(dateOf(index)), String(index)));
       });
       if (latest >= 0) rows.children[latest].classList.add('latest');
       byId('rows').replaceChildren(rows);
-      daySelect.replaceChildren(options);
+      chart.setAttribute('aria-valuemax', data.days.length);
       byId('coverage').textContent = latest >= 0 ? 'Данные по ' + dayFormat.format(dateOf(latest)) : 'Ожидаем наблюдения';
-      selected = keep ? selected : Math.max(0, latest);
+      if (tip.hidden) selected = Math.max(0, latest);
       drawChart();
-      showDay(selected);
       showRecords();
       showSummary(latest);
     }
     function pickAt(event) {
       const rect = chart.getBoundingClientRect();
       const day = Math.floor((event.clientX - rect.left - margin.left) / dayWidth());
-      picked = true;
-      showDay(Math.min(data.days.length - 1, Math.max(0, day)));
+      showDay(day, (event.clientY - rect.top) / rect.height);
     }
-    chart.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') pickAt(event); });
-    chart.addEventListener('click', pickAt);
-    daySelect.addEventListener('change', () => { picked = true; showDay(daySelect.selectedIndex); });
+    chart.addEventListener('pointermove', event => { if (event.pointerType !== 'touch') pickAt(event); });
+    chart.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') hideTip(); });
+    chart.addEventListener('click', event => { if (event.detail) pickAt(event); else showDay(selected, 0.5); });
+    chart.addEventListener('focus', () => { if (chart.matches(':focus-visible')) showDay(selected, 0.5); });
+    chart.addEventListener('blur', hideTip);
+    chart.addEventListener('keydown', event => {
+      const day = {ArrowLeft: selected - 1, ArrowDown: selected - 1, ArrowRight: selected + 1,
+        ArrowUp: selected + 1, Home: 0, End: data.days.length - 1}[event.key];
+      if (day === undefined) return;
+      event.preventDefault();
+      showDay(day, 0.5);
+    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTip(); });
+    document.addEventListener('pointerdown', event => { if (!tip.hidden && !chart.contains(event.target)) hideTip(); });
     comparisonSelect.addEventListener('change', () => {
       const year = comparisonSelect.value;
       comparisonDays = (archiveYears[year] ?? []).slice(0, data.days.length);
       byId('comparison-key').hidden = !year;
       byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
       drawChart();
-      showDay(selected);
     });
     byId('archive-retry').addEventListener('click', () => loadArchive(data.month));
     recordMonth.addEventListener('change', showRecords);
