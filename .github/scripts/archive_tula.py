@@ -1,7 +1,7 @@
 """Archive completed months from the public Tula station monitor."""
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
@@ -13,18 +13,21 @@ ARCHIVE = Path(__file__).resolve().parents[2] / "data" / "tula-archive.json"
 YEARS_BACK = 50
 
 
-def save_archive(path, checked, months):
-    # One line per YYYY-MM keeps observations compact and changes easy to review.
-    entries = []
-    for period, rows in sorted(months.items()):
-        values = json.dumps(rows, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-        entries.append(f'    {json.dumps(period)}: {values}')
+def save_archive(path, checked, months, summaries, daily_normals):
     with NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as out:
         out.write(f'{{\n  "station": "{STATION}",\n')
         out.write(f'  "source": "{SOURCE}?id={STATION}",\n')
-        out.write(f'  "checked": {json.dumps(checked, sort_keys=True)},\n  "months": {{\n')
-        out.write(",\n".join(entries))
-        out.write("\n  }\n}\n")
+        out.write(f'  "checked": {json.dumps(checked, sort_keys=True)}')
+        # One line per month, or per historical normal period (last year inclusive).
+        for name, entries in (("months", months), ("summaries", summaries), ("dailyNormals", daily_normals)):
+            out.write(f',\n  "{name}": {{\n')
+            for index, (key, value) in enumerate(sorted(entries.items())):
+                if index:
+                    out.write(",\n")
+                out.write(f'    {json.dumps(key)}: ')
+                json.dump(value, out, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            out.write("\n  }")
+        out.write("\n}\n")
     temporary = Path(out.name)
     temporary.chmod(0o644)
     temporary.replace(path)
@@ -33,16 +36,21 @@ def save_archive(path, checked, months):
 def update_archive(today, path=ARCHIVE):
     path.parent.mkdir(exist_ok=True, parents=True)
     first_year = today.year - YEARS_BACK
-    last_year = today.year - 1
-    checked, months = {}, {}
+    previous = today.replace(day=1) - timedelta(days=1)
+    last_period = previous.strftime("%Y-%m")
+    checked, months, summaries, daily_normals = {}, {}, {}, {}
     if path.exists():
         saved = json.loads(path.read_text(encoding="utf-8"))
         if saved["station"] != STATION:
             raise ValueError(f"Unexpected station in {path}")
         checked = saved["checked"]
-        months = {period: rows for period, rows in saved["months"].items() if first_year <= int(period[:4]) <= last_year}
+        months = {period: rows for period, rows in saved["months"].items()
+                  if f"{first_year}-01" <= period <= last_period}
+        summaries = {period: row for period, row in saved.get("summaries", {}).items() if period in months}
+        daily_normals = saved.get("dailyNormals", {})
     for offset in range(12):
-        month = (today.month - 1 + offset) % 12 + 1
+        month = (previous.month - 1 - offset) % 12 + 1
+        last_year = today.year if month < today.month else today.year - 1
         key = f"{month:02}"
         next_year = first_year
         covered = checked.get(key)
@@ -54,15 +62,17 @@ def update_archive(today, path=ARCHIVE):
             period = f"{year}-{key}"
             if all(all(value is not None for value in row.values()) for row in rows):
                 months[period] = rows
-            elif year == last_year and month == 12 and today.month == 1:
-                # The last observation of December can arrive after the first January poll.
-                # Leave this month pending so the next successful poll can pick it up.
+                summaries[period] = data["summary"]
+            elif period == last_period:
+                # The last observation can arrive after the first poll of the new month.
+                # Leave this month pending for the next successful poll.
                 continue
             else:
                 months.pop(period, None)
+                summaries.pop(period, None)
             # Only a successfully read and validated table advances the checkpoint.
             checked[key] = {"from": first_year, "through": year}
-            save_archive(path, checked, months)
+            save_archive(path, checked, months, summaries, daily_normals)
             time.sleep(0.35)
 
 

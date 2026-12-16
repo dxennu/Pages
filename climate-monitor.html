@@ -40,8 +40,22 @@
     .record-table td { white-space: normal }
     .record-table td small { display: inline-block; max-width: 100%; overflow-wrap: anywhere; color: var(--muted); font-size: 12px }
     .section-head { padding: 17px 20px 14px; display: flex; align-items: end; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap }
-    .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 3px }
-    .coverage { font-size: 14px; color: var(--accent); font-weight: 550 }
+    .observations-card .section-head { align-items: baseline; padding-block: 13px 11px; gap: 7px }
+    .eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: normal }
+    .coverage { font-size: 13px; color: var(--accent); font-weight: 550 }
+    .period-picker { display: grid; width: 100%; grid-template-columns: 36px minmax(0, 1.35fr) minmax(0, 1fr) 36px; gap: 7px }
+    .period-picker select { min-width: 0; font-size: 18px; padding: 3px 6px }
+    .period-picker button {
+      display: grid; place-items: center; height: 36px; color: var(--accent); cursor: pointer;
+      border: 1px solid #bdd0ca; border-radius: 6px; background: #fff;
+    }
+    .period-picker button::before {
+      content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0;
+      transform: translateX(2px) rotate(135deg);
+    }
+    #next-month::before { transform: translateX(-2px) rotate(-45deg) }
+    .period-picker :is(button, select):enabled:hover { background: #e3f1ea; border-color: var(--accent) }
+    .period-picker button:disabled { cursor: default; opacity: .35 }
     table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
     th, td { padding: 6px clamp(6px, 2vw, 24px); border-bottom: 1px solid #e8eeeb }
     thead th { position: sticky; top: 0; z-index: 1; background: #f2f6f4; border-bottom-color: var(--line); font-size: 13px; font-weight: 600; color: var(--muted) }
@@ -179,6 +193,9 @@
       .mast { gap: 9px; margin: 0 3px 12px; padding-bottom: 12px }
       h1 { font-size: clamp(21px, 6.6vw, 29px) }
       .section-head, .plot-card { padding: 13px 10px }
+      .eyebrow, .coverage { font-size: 12px }
+      .period-picker { gap: 5px }
+      .period-picker select { font-size: 16px; padding-inline: 3px }
       thead small { display: block; font-size: 11px }
       th, td { padding: 7px 5px }
       thead th { font-size: 12px } tbody td, tbody th { font-size: 14px }
@@ -200,10 +217,16 @@
     <p id="notice" class="notice" role="status" hidden></p>
     <noscript>Для просмотра таблицы и графика включите JavaScript.</noscript>
     <div class="monitor-layout">
-      <section class="card observations-card" aria-labelledby="month">
+      <section class="card observations-card" aria-labelledby="observations-heading">
         <div class="section-head">
-          <div><p class="eyebrow">Суточные наблюдения</p><h2 id="month">Текущий месяц</h2></div>
-          <p id="coverage" class="coverage"></p>
+          <h2 class="eyebrow" id="observations-heading">Суточные наблюдения</h2>
+          <p id="coverage" class="coverage" role="status"></p>
+          <div class="period-picker" role="group" aria-label="Период наблюдений">
+            <button type="button" id="prev-month" aria-label="Предыдущий месяц" title="Предыдущий месяц"></button>
+            <select id="month" aria-label="Месяц наблюдений" autocomplete="off"></select>
+            <select id="year" aria-label="Год наблюдений" autocomplete="off"></select>
+            <button type="button" id="next-month" aria-label="Следующий месяц" title="Следующий месяц"></button>
+          </div>
         </div>
         <div class="table-frame" tabindex="0" role="region" aria-label="Таблица погоды за месяц">
           <table>
@@ -313,68 +336,82 @@
     </div>
     <footer>
       <span>Метеорологические сутки в Туле начинаются в 21:00 МСК.</span>
-      <span>Источник данных — <a href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
+      <span>Источник данных — <a id="source" href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
     </footer>
   </main>
-  <!-- Средняя норма вычислена по отклонению в таблице Тулы. Минимум и максимум сняты с графиков станции за 2024 и 2025 годы с точностью около 0,2 °C. -->
+  <!-- Средняя норма вычислена по отклонению в таблицах Тулы. Минимум и максимум сняты с графиков станции
+       с точностью около 0,2 °C. Нормы с 2021 года взяты с графиков 2024 и 2025 годов. Более ранние
+       наборы норм хранятся в архиве по последнему году действия (2000, 2010, 2020). -->
   <script id="daily-normals" type="application/json">
     {
       "01": {
+        "tempNormal": -6.9, "precipNormal": 43.0,
         "min": [-8.9, -9.1, -9.1, -9.1, -9.2, -9.2, -9.4, -9.4, -9.4, -9.5, -9.5, -9.6, -9.6, -9.6, -9.6, -9.8, -9.8, -9.9, -9.9, -9.9, -10.1, -10.1, -10.1, -10.1, -10.1, -10.1, -10.1, -10.2, -10.2, -10.2, -10.2],
         "mean": [-6.3, -6.3, -6.4, -6.4, -6.5, -6.5, -6.6, -6.6, -6.7, -6.7, -6.7, -6.8, -6.8, -6.9, -6.9, -6.9, -7.0, -7.0, -7.0, -7.1, -7.1, -7.1, -7.2, -7.2, -7.2, -7.3, -7.3, -7.3, -7.3, -7.4, -7.4],
         "max": [-3.8, -3.9, -3.9, -4.1, -4.1, -4.1, -4.1, -4.1, -4.2, -4.2, -4.2, -4.2, -4.2, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.4, -4.2, -4.2, -4.2]
       },
       "02": {
+        "tempNormal": -6.7, "precipNormal": 38.0,
         "min": [-10.9, -10.9, -10.9, -10.9, -10.9, -10.7, -10.7, -10.7, -10.7, -10.6, -10.6, -10.6, -10.6, -10.4, -10.2, -10.2, -10.2, -10.1, -10.1, -9.9, -9.8, -9.6, -9.4, -9.4, -9.1, -9.1, -9.0, -8.8, -8.7],
         "mean": [-7.4, -7.4, -7.4, -7.4, -7.4, -7.4, -7.4, -7.3, -7.3, -7.3, -7.2, -7.1, -7.1, -7.0, -6.9, -6.8, -6.7, -6.6, -6.5, -6.4, -6.2, -6.1, -6.0, -5.8, -5.6, -5.5, -5.3, -5.1, -5.0],
         "max": [-4.5, -4.5, -4.5, -4.5, -4.5, -4.4, -4.4, -4.4, -4.2, -4.0, -4.0, -3.9, -3.7, -3.7, -3.6, -3.6, -3.4, -3.3, -3.1, -2.9, -2.8, -2.8, -2.5, -2.3, -2.1, -2.0, -1.8, -1.7, -1.3]
       },
       "03": {
+        "tempNormal": -1.5, "precipNormal": 35.0,
         "min": [-8.0, -7.8, -7.8, -7.7, -7.3, -7.3, -7.2, -7.0, -6.6, -6.5, -6.5, -6.3, -5.9, -5.8, -5.6, -5.4, -5.2, -5.1, -4.9, -4.5, -4.4, -4.2, -3.8, -3.7, -3.5, -3.3, -3.1, -2.8, -2.6, -2.4, -2.1],
         "mean": [-4.9, -4.7, -4.5, -4.3, -4.1, -3.9, -3.7, -3.5, -3.3, -3.0, -2.8, -2.6, -2.4, -2.1, -1.9, -1.6, -1.4, -1.1, -0.9, -0.6, -0.4, -0.1, 0.2, 0.4, 0.7, 1.0, 1.3, 1.5, 1.8, 2.1, 2.4],
         "max": [-1.0, -0.9, -0.5, -0.3, -0.2, 0, 0.2, 0.4, 0.7, 0.9, 1.1, 1.4, 1.6, 1.9, 2.1, 2.5, 2.6, 3.0, 3.2, 3.3, 3.7, 4.0, 4.2, 4.5, 4.7, 5.1, 5.4, 5.8, 5.9, 6.3, 6.6]
       },
       "04": {
+        "tempNormal": 6.8, "precipNormal": 40.0,
         "min": [-1.5, -1.2, -1.0, -0.9, -0.6, -0.2, -0.1, 0.2, 0.4, 0.6, 0.9, 1.0, 1.3, 1.5, 1.7, 2.0, 2.1, 2.5, 2.6, 2.8, 2.9, 3.3, 3.6, 3.7, 3.9, 4.0, 4.4, 4.5, 4.7, 4.8],
         "mean": [2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.0, 5.3, 5.6, 5.9, 6.2, 6.4, 6.7, 7.0, 7.3, 7.5, 7.8, 8.1, 8.3, 8.6, 8.9, 9.1, 9.4, 9.7, 9.9, 10.2, 10.4, 10.7],
         "max": [7.5, 8.0, 8.3, 8.7, 9.0, 9.1, 9.4, 9.8, 10.1, 10.4, 10.7, 11.0, 11.3, 11.5, 11.8, 12.1, 12.5, 12.8, 12.9, 13.3, 13.6, 13.7, 14.0, 14.4, 14.5, 14.8, 15.2, 15.5, 15.6, 16.0]
       },
       "05": {
+        "tempNormal": 13.8, "precipNormal": 48.0,
         "min": [5.3, 5.5, 5.7, 5.9, 6.0, 6.2, 6.4, 6.6, 6.7, 7.0, 7.3, 7.3, 7.5, 7.8, 7.8, 8.0, 8.1, 8.3, 8.5, 8.7, 8.8, 8.9, 9.2, 9.2, 9.4, 9.5, 9.5, 9.8, 9.9, 10.0, 10.0],
         "mean": [10.9, 11.2, 11.4, 11.7, 11.9, 12.1, 12.3, 12.5, 12.7, 12.9, 13.1, 13.3, 13.5, 13.7, 13.9, 14.0, 14.2, 14.3, 14.5, 14.6, 14.8, 14.9, 15.0, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.8],
         "max": [16.5, 16.8, 17.0, 17.2, 17.5, 17.7, 18.0, 18.2, 18.4, 18.6, 18.8, 18.9, 19.2, 19.4, 19.6, 19.8, 20.0, 20.1, 20.3, 20.5, 20.6, 20.8, 20.8, 21.1, 21.2, 21.3, 21.5, 21.6, 21.7, 21.9, 21.9]
       },
       "06": {
+        "tempNormal": 17.2, "precipNormal": 76.0,
         "min": [10.0, 10.2, 10.3, 10.3, 10.5, 10.6, 10.7, 10.9, 11.0, 11.1, 11.2, 11.2, 11.4, 11.5, 11.6, 11.7, 11.7, 11.9, 12.0, 12.1, 12.3, 12.3, 12.4, 12.5, 12.6, 12.6, 12.8, 12.8, 12.9, 13.0],
         "mean": [15.9, 16.0, 16.1, 16.2, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.8, 16.9, 17.0, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.8, 17.9, 18.0, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6],
         "max": [21.4, 21.5, 21.7, 21.7, 21.8, 21.9, 22.0, 22.2, 22.2, 22.3, 22.4, 22.5, 22.5, 22.7, 22.8, 22.9, 23.0, 23.0, 23.2, 23.2, 23.3, 23.4, 23.6, 23.6, 23.7, 23.7, 23.8, 23.9, 23.9, 24.1]
       },
       "07": {
+        "tempNormal": 19.5, "precipNormal": 77.0,
         "min": [13.5, 13.7, 13.7, 13.7, 13.8, 13.8, 13.9, 13.9, 14.0, 14.0, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.0, 14.0, 14.0, 13.9, 13.9, 13.8],
         "mean": [18.7, 18.8, 18.9, 19.0, 19.1, 19.2, 19.3, 19.3, 19.4, 19.5, 19.5, 19.6, 19.6, 19.7, 19.7, 19.7, 19.7, 19.8, 19.8, 19.8, 19.8, 19.8, 19.8, 19.7, 19.7, 19.7, 19.7, 19.6, 19.6, 19.5, 19.5],
         "max": [24.6, 24.7, 24.7, 24.8, 25.0, 25.0, 25.0, 25.0, 25.1, 25.1, 25.1, 25.2, 25.2, 25.2, 25.2, 25.3, 25.3, 25.3, 25.3, 25.3, 25.3, 25.3, 25.2, 25.2, 25.2, 25.2, 25.1, 25.1, 25.1, 25.0, 25.0]
       },
       "08": {
+        "tempNormal": 17.7, "precipNormal": 60.0,
         "min": [13.6, 13.5, 13.5, 13.4, 13.4, 13.4, 13.2, 13.1, 12.9, 12.9, 12.8, 12.6, 12.6, 12.5, 12.4, 12.4, 12.2, 12.1, 11.9, 11.9, 11.6, 11.6, 11.5, 11.4, 11.2, 11.1, 10.9, 10.8, 10.6, 10.5, 10.4],
         "mean": [19.4, 19.4, 19.3, 19.2, 19.1, 19.0, 18.9, 18.9, 18.8, 18.6, 18.5, 18.4, 18.3, 18.2, 18.0, 17.9, 17.8, 17.6, 17.5, 17.3, 17.1, 17.0, 16.8, 16.6, 16.4, 16.3, 16.1, 15.9, 15.7, 15.5, 15.2],
         "max": [25.1, 25.1, 24.9, 24.9, 24.9, 24.8, 24.8, 24.6, 24.6, 24.5, 24.4, 24.4, 24.2, 23.9, 23.9, 23.8, 23.6, 23.5, 23.4, 23.2, 23.1, 22.9, 22.8, 22.6, 22.4, 22.2, 21.9, 21.9, 21.6, 21.5, 21.4]
       },
       "09": {
+        "tempNormal": 12.0, "precipNormal": 57.0,
         "min": [9.6, 9.6, 9.4, 9.4, 9.1, 8.9, 8.8, 8.6, 8.5, 8.4, 8.1, 7.9, 7.8, 7.6, 7.5, 7.4, 7.2, 6.9, 6.8, 6.6, 6.5, 6.4, 6.2, 5.9, 5.9, 5.6, 5.5, 5.4, 5.2, 4.9],
         "mean": [15.0, 14.8, 14.6, 14.4, 14.2, 13.9, 13.7, 13.5, 13.3, 13.1, 12.9, 12.7, 12.5, 12.3, 12.1, 11.9, 11.7, 11.5, 11.3, 11.1, 10.9, 10.7, 10.5, 10.3, 10.1, 9.9, 9.7, 9.5, 9.3, 9.1],
         "max": [20.6, 20.4, 20.2, 19.9, 19.6, 19.5, 19.4, 19.1, 18.8, 18.6, 18.4, 18.2, 17.9, 17.6, 17.5, 17.2, 16.9, 16.8, 16.5, 16.4, 16.1, 15.8, 15.6, 15.4, 15.1, 14.8, 14.6, 14.4, 14.1, 13.8]
       },
       "10": {
+        "tempNormal": 5.8, "precipNormal": 55.0,
         "min": [5.1, 4.9, 4.7, 4.6, 4.4, 4.2, 4.1, 3.9, 3.7, 3.6, 3.3, 3.2, 3.1, 2.8, 2.7, 2.5, 2.5, 2.2, 2.0, 1.8, 1.6, 1.4, 1.3, 1.1, 0.9, 0.7, 0.6, 0.4, 0.2, 0, -0.2],
         "mean": [8.9, 8.7, 8.5, 8.3, 8.1, 7.9, 7.7, 7.5, 7.3, 7.1, 6.9, 6.7, 6.5, 6.3, 6.1, 5.9, 5.7, 5.4, 5.2, 5.0, 4.8, 4.5, 4.3, 4.1, 3.9, 3.6, 3.4, 3.1, 2.9, 2.7, 2.4],
         "max": [13.5, 13.3, 13.0, 12.7, 12.5, 12.2, 12.0, 11.7, 11.3, 11.2, 10.8, 10.7, 10.5, 10.1, 10.0, 9.6, 9.4, 9.1, 8.8, 8.6, 8.3, 8.0, 7.8, 7.5, 7.2, 7.0, 6.7, 6.4, 6.1, 5.9, 5.8]
       },
       "11": {
+        "tempNormal": -0.8, "precipNormal": 41.0,
         "min": [-0.6, -0.9, -1.0, -1.0, -1.3, -1.5, -1.7, -1.8, -2.0, -2.1, -2.5, -2.6, -2.8, -2.9, -3.1, -3.3, -3.4, -3.6, -3.7, -3.9, -4.0, -4.2, -4.4, -4.5, -4.7, -4.8, -5.0, -5.2, -5.3, -5.5],
         "mean": [2.2, 1.9, 1.7, 1.5, 1.2, 1.0, 0.8, 0.6, 0.4, 0.2, -0.1, -0.3, -0.5, -0.7, -0.8, -1.0, -1.2, -1.4, -1.6, -1.7, -1.9, -2.1, -2.2, -2.4, -2.6, -2.7, -2.9, -3.0, -3.1, -3.3],
         "max": [4.8, 4.5, 4.4, 4.0, 3.7, 3.6, 3.3, 3.1, 2.9, 2.6, 2.5, 2.1, 2.0, 1.8, 1.5, 1.3, 1.0, 0.9, 0.9, 0.6, 0.4, 0.2, -0.1, -0.1, -0.2, -0.6, -0.6, -0.9, -0.9, -1.0]
       },
       "12": {
+        "tempNormal": -5.0, "precipNormal": 45.0,
         "min": [-5.6, -5.8, -6.1, -6.1, -6.2, -6.4, -6.5, -6.6, -6.8, -6.9, -7.1, -7.1, -7.4, -7.4, -7.5, -7.6, -7.6, -7.8, -7.9, -8.1, -8.1, -8.2, -8.4, -8.4, -8.5, -8.6, -8.6, -8.6, -8.8, -8.9, -9.1],
         "mean": [-3.4, -3.5, -3.7, -3.8, -3.9, -4.0, -4.2, -4.3, -4.4, -4.5, -4.6, -4.7, -4.8, -4.9, -5.0, -5.1, -5.2, -5.3, -5.4, -5.5, -5.5, -5.6, -5.7, -5.8, -5.8, -5.9, -6.0, -6.0, -6.1, -6.2, -6.2],
         "max": [-1.1, -1.2, -1.4, -1.4, -1.6, -1.6, -1.8, -1.9, -2.1, -2.2, -2.4, -2.4, -2.5, -2.6, -2.6, -2.8, -2.9, -3.1, -3.1, -3.2, -3.4, -3.4, -3.4, -3.5, -3.6, -3.6, -3.6, -3.8, -3.8, -3.9, -3.9]
@@ -390,6 +427,11 @@
     const byId = id => document.getElementById(id);
     const chart = byId('chart');
     const tip = byId('chart-tip');
+    const monthSelect = byId('month');
+    const yearSelect = byId('year');
+    const prevMonth = byId('prev-month');
+    const nextMonth = byId('next-month');
+    const sourceURL = byId('source').href;
     const comparisonSelect = byId('comparison-year');
     const comparisonStatus = byId('comparison-status');
     const archiveURL = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
@@ -406,14 +448,17 @@
     const svgNS = 'http://www.w3.org/2000/svg';
     const margin = {left: 34, right: 38, top: 22, bottom: 28};
     let data;
-    let recordCalendar = SNAPSHOT.recordCalendar;
+    let liveMonth;
+    let currentReport;
+    let currentNotice = '';
     let selected = 0;
     let tipY = 0.5;
     let plotWidth = 0;
     let marker;
     let lastAttempt = 0;
-    let archiveMonth = '';
-    let archiveYears = {};
+    let archive;
+    let archiveRequest;
+    let archiveFailed = false;
     let comparisonDays = [];
     let normalDays = [];
 
@@ -421,7 +466,8 @@
     const monthName = new Intl.DateTimeFormat('ru-RU', {month: 'long', timeZone: 'UTC'});
     for (let month = 1; month <= 12; month++) {
       const name = monthName.format(new Date(Date.UTC(2000, month - 1, 1)));
-      recordMonth.add(new Option(name[0].toLocaleUpperCase('ru') + name.slice(1), String(month).padStart(2, '0')));
+      const label = name[0].toLocaleUpperCase('ru') + name.slice(1);
+      for (const select of [monthSelect, recordMonth]) select.add(new Option(label, String(month).padStart(2, '0')));
     }
 
     function currentMonth() {
@@ -431,6 +477,23 @@
     function daysInMonth(month) {
       const [year, monthNumber] = month.split('-').map(Number);
       return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    }
+    function fillYears() {
+      const year = Number(liveMonth.slice(0, 4));
+      const years = new Set([year, year + 1]);
+      if (data) years.add(Number(data.month.slice(0, 4)));
+      for (const period of Object.keys(archive?.months ?? {})) years.add(Number(period.slice(0, 4)));
+      yearSelect.replaceChildren(...Array.from(years).sort((a, b) => b - a).map(y => new Option(y + ' г.', y)));
+    }
+    function stepMonth(step) {
+      const index = monthSelect.selectedIndex + step;
+      if (index < 0) yearSelect.selectedIndex++;
+      if (index > 11) yearSelect.selectedIndex--;
+      monthSelect.selectedIndex = (index + 12) % 12;
+      choosePeriod();
+    }
+    function choosePeriod() {
+      display(yearSelect.value + '-' + monthSelect.value);
     }
     function hasRecords(row) {
       return [row?.recordLow, row?.recordHigh].every(r => Number.isFinite(r?.value) && typeof r.year === 'string');
@@ -457,20 +520,20 @@
       if (value === 'trace') return 'следы';
       return Number.isFinite(value) ? shortNumber.format(value) + ' мм' : '—';
     }
-    function showSummary(latest) {
+    function showSummary(latest, normal, coverage) {
       const report = data.summary ?? {};
-      const saved = data.month === SNAPSHOT.month ? SNAPSHOT.summary : null;
       const observed = key => data.days.map(day => day[key]).filter(Number.isFinite);
       function average(key) {
         const values = observed(key);
         if (!values.length) return null;
         return values.reduce((sum, value) => sum + value, 0) / values.length;
       }
-      byId('summary-period').textContent = latest < 0 ? byId('month').textContent + ' · Ожидаем наблюдения' :
+      const label = monthFormat.format(dateOf(0));
+      byId('summary-period').textContent = latest < 0 ? label[0].toLocaleUpperCase('ru') + label.slice(1) + ' · ' + coverage :
         'По ' + fullDate.format(dateOf(latest));
       const observedMean = average('mean');
       byId('summary-mean').textContent = temperature(observedMean == null ? null : report.tempMean ?? observedMean);
-      byId('summary-normal').textContent = temperature(report.tempNormal ?? saved?.tempNormal);
+      byId('summary-normal').textContent = temperature(report.tempNormal ?? normal.tempNormal);
       const anomaly = observedMean == null ? null : report.tempAnomaly ?? average('anomaly');
       byId('summary-anomaly').textContent = temperature(anomaly);
       byId('summary-anomaly').className = anomaly > 0 ? 'warm' : anomaly < 0 ? 'cold' : '';
@@ -480,7 +543,7 @@
         byId('summary-' + key).textContent = temperature(value);
         byId(key + '-date').textContent = day < 0 ? '' : dayFormat.format(dateOf(day));
       }
-      showRainSummary(report, report.precipNormal ?? saved?.precipNormal);
+      showRainSummary(report, report.precipNormal ?? normal.precipNormal);
     }
     function showRainSummary(report, normal) {
       const amounts = data.days.map(day => day.precip).filter(v => Number.isFinite(v) || v === 'trace');
@@ -518,12 +581,17 @@
       }
       ring.style.setProperty('--share', share + '%');
     }
+    function calendarDay(key, index) {
+      const entry = currentReport?.recordCalendar?.[key]?.[index];
+      return hasRecords(entry) ? entry : SNAPSHOT.recordCalendar[key][index];
+    }
     function showRecords() {
       const key = recordMonth.value;
       const currentDays = key === data.month.slice(-2) ? data.days : [];
       const rows = document.createDocumentFragment();
-      SNAPSHOT.recordCalendar[key].forEach((saved, index) => {
-        const entry = [currentDays[index], recordCalendar[key]?.[index], saved].find(hasRecords);
+      const count = daysInMonth(data.month.slice(0, 5) + key);
+      for (let index = 0; index < count; index++) {
+        const entry = currentDays[index] ?? calendarDay(key, index);
         const tr = document.createElement('tr');
         const day = document.createElement('th');
         day.scope = 'row';
@@ -537,7 +605,7 @@
           cell.append(valueText(record.value) + ' ', year);
         }
         rows.append(tr);
-      });
+      }
       byId('record-rows').replaceChildren(rows);
     }
     function svg(tag, attrs, text) {
@@ -557,40 +625,60 @@
       comparisonStatus.hidden = !message;
       byId('archive-retry').hidden = !retry;
     }
-    async function loadArchive(month) {
-      archiveMonth = month;
-      archiveYears = {};
-      comparisonDays = [];
-      comparisonSelect.replaceChildren(new Option('—', '', true, true));
-      comparisonSelect.disabled = true;
-      byId('comparison-key').hidden = true;
-      archiveStatus('Загружаем список лет…');
-      const monthNumber = month.slice(-2);
-      const currentYear = Number(month.slice(0, 4));
+    function setComparison() {
+      const year = comparisonSelect.value;
+      const period = year + data.month.slice(4);
+      comparisonDays = year ? archive.months[period].slice(0, data.days.length) : [];
+      byId('comparison-key').hidden = !year;
+      byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
+    }
+    function fillComparisons() {
+      const chosen = comparisonSelect.value;
+      const options = [new Option('—', '')];
+      if (archive) {
+        for (const {value: year} of yearSelect.options) {
+          if (year < yearSelect.value && archive.months[year + '-' + monthSelect.value]) {
+            options.push(new Option(year, year, false, year === chosen));
+          }
+        }
+      }
+      if (archiveRequest) archiveStatus('Загружаем архив…');
+      else if (archiveFailed) archiveStatus('Не удалось загрузить архив.', true);
+      else archiveStatus(archive && options.length === 1 ? 'Для этого месяца нет более ранних наблюдений.' : '');
+      comparisonSelect.replaceChildren(...options);
+      comparisonSelect.disabled = options.length === 1;
+      setComparison();
+    }
+    async function loadArchive(period = data.month) {
+      archiveRequest?.abort();
       const controller = new AbortController();
+      archiveRequest = controller;
       const timer = setTimeout(() => controller.abort(), 15000);
+      display(period);
       try {
-        const response = await fetch(archiveURL, {signal: controller.signal, credentials: 'omit'});
+        const response = await fetch(archiveURL, {cache: 'no-cache', signal: controller.signal, credentials: 'omit'});
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const dataset = await response.json();
-        if (archiveMonth !== month) return;
         if (dataset.station !== '27719' || !dataset.months || typeof dataset.months !== 'object' || Array.isArray(dataset.months)) {
           throw new Error('Unexpected archive');
         }
-        const options = document.createDocumentFragment();
-        for (let year = currentYear - 1; year >= currentYear - 50; year--) {
-          const rows = dataset.months[year + '-' + monthNumber];
-          if (!Array.isArray(rows) || rows.length !== daysInMonth(year + '-' + monthNumber)) continue;
-          if (!rows.every(row => row && fields.every(key => Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')))) continue;
-          archiveYears[year] = rows;
-          options.append(new Option(year, year));
+        for (const [period, rows] of Object.entries(dataset.months)) {
+          if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || !Array.isArray(rows) || rows.length !== daysInMonth(period) ||
+              !rows.every(row => row && fields.every(key => Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')))) {
+            delete dataset.months[period];
+          }
         }
-        comparisonSelect.append(options);
-        comparisonSelect.disabled = comparisonSelect.length === 1;
-        archiveStatus(comparisonSelect.disabled ? 'За этот месяц в архиве пока нет наблюдений.' : '');
+        if (!Object.keys(dataset.months).length) throw new Error('Empty archive');
+        if (archiveRequest !== controller) return;
+        archive = dataset;
+        archiveFailed = false;
+        fillYears();
       } catch {
-        if (archiveMonth === month) archiveStatus('Не удалось загрузить архив за этот месяц.', true);
+        if (archiveRequest !== controller) return;
+        archiveFailed = true;
       } finally { clearTimeout(timer); }
+      archiveRequest = null;
+      display(data.month);
     }
     function updateDay() {
       const current = data.days[selected];
@@ -772,18 +860,30 @@
       updateDay();
       positionTip();
     }
-    function display(snapshot) {
-      if (data?.month !== snapshot.month) hideTip();
-      if (!data || (data.month !== snapshot.month && recordMonth.value === data.month.slice(-2))) {
-        recordMonth.value = snapshot.month.slice(-2);
+    function display(period) {
+      const [year, month] = period.split('-');
+      if (data?.month !== period) {
+        hideTip();
+        recordMonth.value = month;
       }
-      if (snapshot.recordCalendar) recordCalendar = snapshot.recordCalendar;
-      data = snapshot;
-      const normal = DAILY_NORMALS[data.month.slice(-2)];
+      monthSelect.value = month;
+      yearSelect.value = year;
+      prevMonth.disabled = month === '01' && yearSelect.selectedIndex === yearSelect.length - 1;
+      nextMonth.disabled = month === '12' && yearSelect.selectedIndex === 0;
+      byId('source').href = period < liveMonth ? sourceURL + '&month=' + Number(month) + '&year=' + year : sourceURL;
+      notice(period === liveMonth ? currentNotice : '');
+
+      const live = period === liveMonth;
+      const observations = live ? currentReport?.days : archive?.months[period];
+      data = {
+        month: period,
+        days: Array.from({length: daysInMonth(period)}, (_, i) => ({...calendarDay(month, i), ...observations?.[i]})),
+        summary: live ? currentReport?.summary : archive?.summaries?.[period]
+      };
+      const endYear = Object.keys(archive?.dailyNormals ?? {}).find(end => Number(year) <= Number(end));
+      const normal = archive?.dailyNormals?.[endYear]?.[month] ?? DAILY_NORMALS[month];
       normalDays = data.days.map((_, i) => ({min: normal.min[i], mean: normal.mean[i], max: normal.max[i]}));
-      if (archiveMonth !== data.month) loadArchive(data.month);
-      const month = monthFormat.format(dateOf(0));
-      byId('month').textContent = month[0].toLocaleUpperCase('ru') + month.slice(1);
+      fillComparisons();
       let latest = -1;
       const rows = document.createDocumentFragment();
       data.days.forEach((row, index) => {
@@ -814,11 +914,17 @@
       if (latest >= 0) rows.children[latest].classList.add('latest');
       byId('rows').replaceChildren(rows);
       chart.setAttribute('aria-valuemax', data.days.length);
-      byId('coverage').textContent = latest >= 0 ? 'Данные по ' + dayFormat.format(dateOf(latest)) : 'Ожидаем наблюдения';
+      let coverage = 'Ожидаем наблюдения';
+      if (latest >= 0) coverage = 'Данные по ' + dayFormat.format(dateOf(latest));
+      else if (period > liveMonth) coverage = 'Будущий месяц';
+      else if (period < liveMonth) {
+        coverage = archiveRequest ? 'Загружаем архив…' : archiveFailed ? 'Архив недоступен' : 'Нет полной таблицы';
+      }
+      byId('coverage').textContent = coverage;
       if (tip.hidden) selected = Math.max(0, latest);
       drawChart();
       showRecords();
-      showSummary(latest);
+      showSummary(latest, normal, coverage);
     }
     function pickAt(event) {
       const rect = chart.getBoundingClientRect();
@@ -839,14 +945,15 @@
     });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') hideTip(); });
     document.addEventListener('pointerdown', event => { if (!tip.hidden && !chart.contains(event.target)) hideTip(); });
+    prevMonth.addEventListener('click', () => stepMonth(-1));
+    nextMonth.addEventListener('click', () => stepMonth(1));
+    monthSelect.addEventListener('change', choosePeriod);
+    yearSelect.addEventListener('change', choosePeriod);
     comparisonSelect.addEventListener('change', () => {
-      const year = comparisonSelect.value;
-      comparisonDays = (archiveYears[year] ?? []).slice(0, data.days.length);
-      byId('comparison-key').hidden = !year;
-      byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
+      setComparison();
       drawChart();
     });
-    byId('archive-retry').addEventListener('click', () => loadArchive(data.month));
+    byId('archive-retry').addEventListener('click', () => loadArchive());
     recordMonth.addEventListener('change', showRecords);
     function notice(message) {
       byId('notice').textContent = message;
@@ -855,8 +962,17 @@
     async function refresh() {
       const month = currentMonth();
       lastAttempt = Date.now();
-      if (!data || data.month !== month) {
-        display(validSnapshot(SNAPSHOT, month) ? SNAPSHOT : {month, days: Array.from({length: daysInMonth(month)}, () => ({}))});
+      if (liveMonth !== month) {
+        const period = !data || data.month === liveMonth ? month : data.month;
+        liveMonth = month;
+        currentReport = validSnapshot(SNAPSHOT, month) ? SNAPSHOT : null;
+        currentNotice = '';
+        fillYears();
+        loadArchive(period);
+      } else if (!archiveRequest) {
+        const [year, number] = liveMonth.split('-').map(Number);
+        const previous = new Date(Date.UTC(year, number - 1, 0)).toISOString().slice(0, 7);
+        if (!archive?.months[previous]) loadArchive();
       }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
@@ -866,20 +982,22 @@
         const fresh = await response.json();
         if (currentMonth() !== month) return;
         if (fresh.month < month) {
-          notice(data.updatedAt ? 'Показана сохранённая копия за текущий месяц.' : 'Сводка за новый месяц ещё не опубликована.');
-          return;
+          currentNotice = currentReport ? 'Показана сохранённая копия за текущий месяц.' : 'Сводка за новый месяц ещё не опубликована.';
+        } else {
+          if (!validSnapshot(fresh, month)) throw new Error('Invalid station data');
+          if (!currentReport || Date.parse(fresh.updatedAt) > Date.parse(currentReport.updatedAt)) currentReport = fresh;
+          currentNotice = '';
         }
-        if (!validSnapshot(fresh, month)) throw new Error('Invalid station data');
-        if (!data.updatedAt || Date.parse(fresh.updatedAt) > Date.parse(data.updatedAt)) display(fresh);
-        notice('');
       } catch {
-        notice(data.updatedAt ? 'Свежие данные недоступны. Показана сохранённая копия.' : 'Получить данные за текущий месяц пока не удалось.');
+        if (liveMonth !== month) return;
+        currentNotice = currentReport ? 'Свежие данные недоступны. Показана сохранённая копия.' : 'Получить данные за текущий месяц пока не удалось.';
       } finally { clearTimeout(timer); }
+      display(data.month);
     }
     refresh();
     new ResizeObserver(drawChart).observe(chart);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && (data.month !== currentMonth() || Date.now() - lastAttempt >= 6 * 3600000)) refresh();
+      if (!document.hidden && (liveMonth !== currentMonth() || Date.now() - lastAttempt >= 6 * 3600000)) refresh();
     });
   </script>
 </body>

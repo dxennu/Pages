@@ -55,7 +55,7 @@ jobs:
           git commit -m 'Record successful Tula climate poll'
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Add newly completed years to the Tula archive
+      - name: Add newly completed months to the Tula archive
         if: steps.poll.outputs.needed == 'true'
         run: |
           "$RUNNER_TEMP/tula-env/bin/python" .github/scripts/archive_tula.py
