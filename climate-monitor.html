@@ -435,7 +435,7 @@
     const comparisonSelect = byId('comparison-year');
     const comparisonStatus = byId('comparison-status');
     const archiveURL = location.protocol === 'file:' || location.hostname === 'dxennu.github.io'
-      ? new URL('tula-archive.json', DATA_URL) : new URL('data/tula-archive.json', document.baseURI);
+      ? new URL('tula-archive/', DATA_URL) : new URL('data/tula-archive/', document.baseURI);
     const recordMonth = byId('record-month');
     const temperatures = ['min', 'mean', 'max'];
     const fields = [...temperatures, 'anomaly', 'precip'];
@@ -482,7 +482,7 @@
       const year = Number(liveMonth.slice(0, 4));
       const years = new Set([year, year + 1]);
       if (data) years.add(Number(data.month.slice(0, 4)));
-      for (const period of Object.keys(archive?.months ?? {})) years.add(Number(period.slice(0, 4)));
+      for (const savedYear of Object.keys(archive?.years ?? {})) years.add(Number(savedYear));
       yearSelect.replaceChildren(...Array.from(years).sort((a, b) => b - a).map(y => new Option(y + ' г.', y)));
     }
     function stepMonth(step) {
@@ -625,59 +625,116 @@
       comparisonStatus.hidden = !message;
       byId('archive-retry').hidden = !retry;
     }
-    function setComparison() {
-      const year = comparisonSelect.value;
-      const period = year + data.month.slice(4);
-      comparisonDays = year ? archive.months[period].slice(0, data.days.length) : [];
-      byId('comparison-key').hidden = !year;
-      byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
-    }
-    function fillComparisons() {
+    function fillComparisons(primary) {
       const chosen = comparisonSelect.value;
       const options = [new Option('—', '')];
       if (archive) {
         for (const {value: year} of yearSelect.options) {
-          if (year < yearSelect.value && archive.months[year + '-' + monthSelect.value]) {
+          if (year < yearSelect.value && archive.years[year]?.includes(monthSelect.value)) {
             options.push(new Option(year, year, false, year === chosen));
           }
         }
       }
-      if (archiveRequest) archiveStatus('Загружаем архив…');
-      else if (archiveFailed) archiveStatus('Не удалось загрузить архив.', true);
-      else archiveStatus(archive && options.length === 1 ? 'Для этого месяца нет более ранних наблюдений.' : '');
       comparisonSelect.replaceChildren(...options);
       comparisonSelect.disabled = options.length === 1;
-      setComparison();
+      const year = comparisonSelect.value;
+      const period = year + data.month.slice(4);
+      const comparison = year ? bundleFor(period) : null;
+      comparisonDays = comparison?.months?.[period]?.slice(0, data.days.length) ?? [];
+      byId('comparison-key').hidden = !comparisonDays.length;
+      byId('comparison-key-text').textContent = year ? year + ' · пунктир и узкие столбики' : '';
+
+      const failed = [primary, comparison].find(file => file?.failed);
+      const loading = [primary, comparison].find(file => file?.loading);
+      if (archiveRequest) archiveStatus('Загружаем архив…');
+      else if (archiveFailed) archiveStatus('Не удалось загрузить архив.', true);
+      else if (failed) archiveStatus('Не удалось загрузить данные за ' + failed.year + ' год.', true);
+      else if (loading) archiveStatus('Загружаем данные за ' + loading.year + ' год…');
+      else archiveStatus(archive && options.length === 1 ? 'Для этого месяца нет более ранних наблюдений.' : '');
+    }
+    async function fetchBundle(name, controller = new AbortController()) {
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(new URL(name + '.json', archiveURL), {
+          cache: name === 'recent' ? 'no-cache' : 'default', priority: name === 'recent' ? 'low' : 'auto',
+          signal: controller.signal, credentials: 'omit'
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const file = await response.json();
+        if (file.station !== '27719' || !file.months || Array.isArray(file.months) ||
+            !Array.isArray(file.fields) || file.fields.join() !== fields.join()) throw new Error('Unexpected archive');
+        for (const [period, rows] of Object.entries(file.months)) {
+          if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || !Array.isArray(rows) || rows.length !== daysInMonth(period)) {
+            throw new Error('Unexpected month');
+          }
+          file.months[period] = rows.map(values => {
+            if (!Array.isArray(values) || !fields.every((key, i) => Number.isFinite(values[i]) ||
+                (key === 'precip' && values[i] === 'trace'))) throw new Error('Unexpected observation');
+            return Object.fromEntries(fields.map((key, i) => [key, values[i]]));
+          });
+        }
+        return file;
+      } finally { clearTimeout(timer); }
+    }
+    // Both selectors share the same in-flight request and the same cached year.
+    function bundleFor(period) {
+      if (!archive || period >= archive.start) return archive;
+      const year = period.slice(0, 4);
+      if (!archive.years[year]) return null;
+      if (!archive.history.has(year)) {
+        archive.history.set(year, {year, loading: true});
+        loadYear(archive, year);
+      }
+      return archive.history.get(year);
+    }
+    async function loadYear(owner, year) {
+      try {
+        const file = await fetchBundle(year);
+        for (const month of owner.years[year]) {
+          const period = year + '-' + month;
+          if (period < owner.start && !file.months[period]) throw new Error('Incomplete archive year');
+        }
+        owner.history.set(year, file);
+      } catch {
+        owner.history.set(year, {year, failed: true});
+      }
+      if (owner === archive && (year === yearSelect.value || year === comparisonSelect.value)) display(data.month);
     }
     async function loadArchive(period = data.month) {
       archiveRequest?.abort();
       const controller = new AbortController();
       archiveRequest = controller;
-      const timer = setTimeout(() => controller.abort(), 15000);
       display(period);
       try {
-        const response = await fetch(archiveURL, {cache: 'no-cache', signal: controller.signal, credentials: 'omit'});
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const dataset = await response.json();
-        if (dataset.station !== '27719' || !dataset.months || typeof dataset.months !== 'object' || Array.isArray(dataset.months)) {
-          throw new Error('Unexpected archive');
+        const recent = await fetchBundle('recent', controller);
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(recent.start) || !recent.years ||
+            !Object.entries(recent.years).every(([year, months]) => /^\d{4}$/.test(year) && Array.isArray(months))) {
+          throw new Error('Unexpected archive index');
         }
-        for (const [period, rows] of Object.entries(dataset.months)) {
-          if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || !Array.isArray(rows) || rows.length !== daysInMonth(period) ||
-              !rows.every(row => row && fields.every(key => Number.isFinite(row[key]) || (key === 'precip' && row[key] === 'trace')))) {
-            delete dataset.months[period];
-          }
-        }
-        if (!Object.keys(dataset.months).length) throw new Error('Empty archive');
         if (archiveRequest !== controller) return;
-        archive = dataset;
+        // Keep loaded years across a refresh unless a month has moved into that year's file.
+        const history = new Map();
+        for (const [year, file] of archive?.history ?? []) {
+          if (file.months && recent.years[year]?.every(month => {
+            const key = year + '-' + month;
+            return key >= recent.start || file.months[key];
+          })) history.set(year, file);
+        }
+        archive = {...recent, history};
         archiveFailed = false;
         fillYears();
       } catch {
         if (archiveRequest !== controller) return;
         archiveFailed = true;
-      } finally { clearTimeout(timer); }
+      }
       archiveRequest = null;
+      display(data.month);
+    }
+    function retryArchive() {
+      if (archiveFailed || !archive) return loadArchive();
+      for (const year of [yearSelect.value, comparisonSelect.value]) {
+        if (archive.history.get(year)?.failed) archive.history.delete(year);
+      }
       display(data.month);
     }
     function updateDay() {
@@ -687,7 +744,7 @@
       const description = [date.replace(/\.$/, '')];
       for (const [id, label, row] of [
         ['tip-actual', 'Факт', current], ['tip-normal', 'Норма', normalDays[selected]],
-        ['tip-comparison', comparisonSelect.value, comparisonDays[selected]]
+        ['tip-comparison', comparisonDays.length ? comparisonSelect.value : '', comparisonDays[selected]]
       ]) {
         const tr = byId(id);
         tr.hidden = !label;
@@ -874,16 +931,16 @@
       notice(period === liveMonth ? currentNotice : '');
 
       const live = period === liveMonth;
-      const observations = live ? currentReport?.days : archive?.months[period];
+      const bundle = bundleFor(period);
+      const observations = live ? currentReport?.days : bundle?.months?.[period];
       data = {
         month: period,
         days: Array.from({length: daysInMonth(period)}, (_, i) => ({...calendarDay(month, i), ...observations?.[i]})),
-        summary: live ? currentReport?.summary : archive?.summaries?.[period]
+        summary: live ? currentReport?.summary : bundle?.summaries?.[period]
       };
-      const endYear = Object.keys(archive?.dailyNormals ?? {}).find(end => Number(year) <= Number(end));
-      const normal = archive?.dailyNormals?.[endYear]?.[month] ?? DAILY_NORMALS[month];
-      normalDays = data.days.map((_, i) => ({min: normal.min[i], mean: normal.mean[i], max: normal.max[i]}));
-      fillComparisons();
+      const normal = bundle?.loading || bundle?.failed ? null : bundle?.dailyNormals?.[month] ?? DAILY_NORMALS[month];
+      normalDays = normal ? data.days.map((_, i) => ({min: normal.min[i], mean: normal.mean[i], max: normal.max[i]})) : [];
+      fillComparisons(bundle);
       let latest = -1;
       const rows = document.createDocumentFragment();
       data.days.forEach((row, index) => {
@@ -918,13 +975,14 @@
       if (latest >= 0) coverage = 'Данные по ' + dayFormat.format(dateOf(latest));
       else if (period > liveMonth) coverage = 'Будущий месяц';
       else if (period < liveMonth) {
-        coverage = archiveRequest ? 'Загружаем архив…' : archiveFailed ? 'Архив недоступен' : 'Нет полной таблицы';
+        if (archiveRequest || bundle?.loading) coverage = 'Загружаем архив…';
+        else coverage = archiveFailed || bundle?.failed ? 'Архив недоступен' : 'Нет полной таблицы';
       }
       byId('coverage').textContent = coverage;
       if (tip.hidden) selected = Math.max(0, latest);
       drawChart();
       showRecords();
-      showSummary(latest, normal, coverage);
+      showSummary(latest, normal ?? {}, coverage);
     }
     function pickAt(event) {
       const rect = chart.getBoundingClientRect();
@@ -949,11 +1007,8 @@
     nextMonth.addEventListener('click', () => stepMonth(1));
     monthSelect.addEventListener('change', choosePeriod);
     yearSelect.addEventListener('change', choosePeriod);
-    comparisonSelect.addEventListener('change', () => {
-      setComparison();
-      drawChart();
-    });
-    byId('archive-retry').addEventListener('click', () => loadArchive());
+    comparisonSelect.addEventListener('change', () => display(data.month));
+    byId('archive-retry').addEventListener('click', retryArchive);
     recordMonth.addEventListener('change', showRecords);
     function notice(message) {
       byId('notice').textContent = message;
