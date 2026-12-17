@@ -228,11 +228,11 @@
       }
     },
     {
-      "min": null,
-      "mean": null,
-      "max": null,
-      "anomaly": null,
-      "precip": null,
+      "min": -8.5,
+      "mean": -6.7,
+      "max": -5.0,
+      "anomaly": -1.6,
+      "precip": 0.0,
       "recordLow": {
         "value": -33.2,
         "year": "1997"
@@ -4162,5 +4162,5 @@
     "precipTotal": 53.0,
     "precipPercent": 117.0
   },
-  "updatedAt": "2026-12-16T02:42:23+00:00"
+  "updatedAt": "2026-12-17T13:52:52+00:00"
 }
