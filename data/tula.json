@@ -303,11 +303,11 @@
       }
     },
     {
-      "min": null,
-      "mean": null,
-      "max": null,
-      "anomaly": null,
-      "precip": null,
+      "min": 0.2,
+      "mean": 0.5,
+      "max": 0.7,
+      "anomaly": 6.0,
+      "precip": 0.0,
       "recordLow": {
         "value": -28.8,
         "year": "1994"
@@ -4156,11 +4156,11 @@
   },
   "summary": {
     "tempNormal": -5.0,
-    "tempMean": -4.8,
-    "tempAnomaly": -0.3,
+    "tempMean": -4.6,
+    "tempAnomaly": 0.0,
     "precipNormal": 45.0,
     "precipTotal": 55.0,
     "precipPercent": 122.0
   },
-  "updatedAt": "2026-12-21T16:26:00+00:00"
+  "updatedAt": "2026-12-22T14:42:40+00:00"
 }
