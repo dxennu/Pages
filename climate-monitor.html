@@ -78,7 +78,7 @@
     .table-frame thead th { position: static; padding: 3px 1px; white-space: normal; color: #282828; background: #f3f6f5 }
     .table-frame tbody th { color: #282828 }
     .table-frame :is(.min, .precip, .below-normal) { color: #3333cc }
-    .table-frame :is(.mean, .near-normal) { color: #006600 }
+    .table-frame :is(.mean, .near-normal), .summary-value.near-normal { color: #006600 }
     .table-frame :is(.max, .above-normal) { color: #ff0000 }
     .plot-card {
       padding: 17px 14px 15px;
@@ -532,8 +532,17 @@
       byId('summary-period').textContent = latest < 0 ? label[0].toLocaleUpperCase('ru') + label.slice(1) + ' · ' + coverage :
         'По ' + fullDate.format(dateOf(latest));
       const observedMean = average('mean');
-      byId('summary-mean').textContent = temperature(observedMean == null ? null : report.tempMean ?? observedMean);
-      byId('summary-normal').textContent = temperature(report.tempNormal ?? normal.tempNormal);
+      const mean = observedMean == null ? null : report.tempMean ?? observedMean;
+      const monthNormal = report.tempNormal ?? normal.tempNormal;
+      const meanValue = byId('summary-mean');
+      meanValue.textContent = temperature(mean);
+      meanValue.classList.remove('warm', 'cold', 'near-normal');
+      if (Number.isFinite(mean) && Number.isFinite(monthNormal)) {
+        // Compare in tenths so both ±0.5 °C boundaries stay inside the normal range.
+        const deltaTenths = Math.round(mean * 10) - Math.round(monthNormal * 10);
+        meanValue.classList.add(deltaTenths > 5 ? 'warm' : deltaTenths < -5 ? 'cold' : 'near-normal');
+      }
+      byId('summary-normal').textContent = temperature(monthNormal);
       const anomaly = observedMean == null ? null : report.tempAnomaly ?? average('anomaly');
       byId('summary-anomaly').textContent = temperature(anomaly);
       byId('summary-anomaly').className = anomaly > 0 ? 'warm' : anomaly < 0 ? 'cold' : '';
