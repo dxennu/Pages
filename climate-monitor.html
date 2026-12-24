@@ -77,9 +77,9 @@
     .table-frame :is(th, td) { padding: 1px 3px; border: 1px solid #282828; text-align: center; font: inherit }
     .table-frame thead th { position: static; padding: 3px 1px; white-space: normal; color: #282828; background: #f3f6f5 }
     .table-frame tbody th { color: #282828 }
-    .table-frame :is(.min, .precip, .below-normal) { color: #3333cc }
-    .table-frame :is(.mean, .near-normal), .summary-value.near-normal { color: #006600 }
-    .table-frame :is(.max, .above-normal) { color: #ff0000 }
+    .table-frame :is(.min, .precip, .below-normal), .summary-card .cold { color: #3333cc }
+    .table-frame :is(.mean, .near-normal), .summary-card .near-normal { color: #006600 }
+    .table-frame :is(.max, .above-normal), .summary-card .warm { color: #ff0000 }
     .plot-card {
       padding: 17px 14px 15px;
       --current-min: #3333cc; --current-mean: #006600; --current-max: #ef2020;
