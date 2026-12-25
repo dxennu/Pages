@@ -77,6 +77,36 @@ def update_archive(today, path=ARCHIVE):
             time.sleep(0.35)
 
 
+def update_monthly(path, summaries):
+    # Keep a separate, permanent series. Months without full daily tables
+    # (1987-01 through 1990-09 and 1995-07) were sourced from the station's
+    # https://www.pogodaiklimat.ru/history/27719.htm and use the pre-2001 normals.
+    fields = ["tempMean", "tempNormal"]
+    years = {}
+    if path.exists():
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if saved["station"] != STATION or saved["fields"] != fields:
+            raise ValueError(f"Unexpected monthly archive in {path}")
+        years = saved["years"]
+    changed = False
+    for period, summary in summaries.items():
+        year, month = period.split("-")
+        if int(year) < 1987 or any(summary.get(key) is None for key in fields):
+            continue
+        row = years.setdefault(year, [None] * 12)
+        index = int(month) - 1
+        pair = [summary[key] for key in fields]
+        if row[index] != pair:
+            row[index] = pair
+            changed = True
+    if changed:
+        # One line per year keeps the download compact and the monthly diff small.
+        rows = [f'    "{year}": ' + json.dumps(row, separators=(",", ":"), allow_nan=False)
+                for year, row in sorted(years.items())]
+        path.write_text(f'{{\n  "station": "{STATION}",\n  "fields": {json.dumps(fields)},\n'
+                        '  "years": {\n' + ",\n".join(rows) + "\n  }\n}\n", encoding="utf-8")
+
+
 def publish_bundles(today, path=ARCHIVE):
     """Keep the canonical archive intact. The browser only needs the selected bundles."""
     saved = json.loads(path.read_text(encoding="utf-8"))
@@ -84,6 +114,7 @@ def publish_bundles(today, path=ARCHIVE):
         raise ValueError(f"Unexpected station in {path}")
     folder = path.with_suffix("")
     folder.mkdir(exist_ok=True)
+    update_monthly(folder / "monthly.json", saved.get("summaries", {}))
     # 36 completed calendar months, even when the most recent table is still pending.
     start = f"{today.year - RECENT_YEARS}-{today.month:02}"
     years, recent, older = {}, [], {}

@@ -77,9 +77,9 @@
     .table-frame :is(th, td) { padding: 1px 3px; border: 1px solid #282828; text-align: center; font: inherit }
     .table-frame thead th { position: static; padding: 3px 1px; white-space: normal; color: #282828; background: #f3f6f5 }
     .table-frame tbody th { color: #282828 }
-    .table-frame :is(.min, .precip, .below-normal), .summary-card .cold { color: #3333cc }
-    .table-frame :is(.mean, .near-normal), .summary-card .near-normal { color: #006600 }
-    .table-frame :is(.max, .above-normal), .summary-card .warm { color: #ff0000 }
+    .table-frame :is(.min, .precip, .below-normal), :is(.summary-card, .monthly-card) .cold { color: #3333cc }
+    .table-frame :is(.mean, .near-normal), :is(.summary-card, .monthly-card) .near-normal { color: #006600 }
+    .table-frame :is(.max, .above-normal), :is(.summary-card, .monthly-card) .warm { color: #ff0000 }
     .plot-card {
       padding: 17px 14px 15px;
       --current-min: #3333cc; --current-mean: #006600; --current-max: #ef2020;
@@ -163,6 +163,49 @@
     .rain-facts.over { color: #88511d }
     .rain-ring[data-over] + div .rain-facts::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; background: var(--rain) }
     .rain-ring[data-over] + div .rain-facts.over::before { background: var(--rain-extra) }
+    .monthly-card {
+      margin-top: 16px; overflow: clip; scroll-margin-top: 12px;
+      /* At full brightness, halve the text colors' HSV saturation (75% and 100%). */
+      --cold-end: #9f9fff; --warm-end: #ff8080;
+    }
+    .monthly-card .section-head { align-items: center; padding: 14px 18px }
+    .monthly-card h2 { font-size: 21px; text-wrap: balance }
+    .monthly-key { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; font-size: 13px; font-weight: 600 }
+    .monthly-scale { width: min(100%, 310px); color: var(--muted); font-size: 12px }
+    .monthly-scale div { display: flex; justify-content: space-between; gap: 4px }
+    .monthly-scale::after {
+      content: ''; display: block; margin-top: 5px; height: 10px; border-radius: 4px;
+      background: linear-gradient(90deg, var(--cold-end), white, var(--warm-end));
+      box-shadow: inset 0 0 0 1px #172f3414;
+    }
+    .monthly-table { table-layout: fixed; border-top: 1px solid var(--line) }
+    .monthly-table :is(th, td) { text-align: center; padding: 2px 4px; border-right: 1px solid #e8eeeb }
+    .monthly-table tr > :last-child { border-right: none }
+    .monthly-table th { background: #f2f6f4; font-weight: 650; color: #365558; font-size: 13px }
+    .monthly-table thead th { padding-block: 7px; z-index: 2 }
+    .monthly-table tr > :first-child { position: sticky; left: 0; width: 66px; border-right-color: var(--line) }
+    .monthly-table thead th:first-child { z-index: 3 }
+    .monthly-table tbody th { z-index: 1 }
+    .monthly-table td { position: relative; font: 700 14px/19px Arial, sans-serif; background: white; text-shadow: 0 0 2px #fff }
+    .monthly-table td.missing { font-weight: 400 }
+    .monthly-table sup { position: absolute; margin-left: 2px; font-size: 11px; line-height: 1.2 }
+    .monthly-table tbody tr:hover th { background: #dcedea }
+    .monthly-table td[title]:hover { outline: 2px solid var(--accent); outline-offset: -2px }
+    .monthly-foot:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; padding: 9px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line) }
+    .monthly-card .compare-status { padding: 8px 18px 16px }
+    .monthly-card:target .compare-status:not([hidden]) { min-height: calc(100vh - 120px) }
+    @media (max-width: 1030px) {
+      .monthly-scroll { overflow: auto; max-height: 80vh; --visible-months: 12 }
+      .monthly-table { width: calc(56px + (100% - 56px) * 12 / var(--visible-months)) }
+      .monthly-table tr > :first-child { width: 56px }
+      .monthly-table thead th { font-size: 12px }
+      .monthly-table thead span { display: none }
+      .monthly-table thead th[abbr]::after { content: attr(abbr) }
+    }
+    @media (max-width: 760px) { .monthly-scroll { --visible-months: 9 } }
+    @media (max-width: 630px) { .monthly-scroll { --visible-months: 7 } }
+    @media (max-width: 465px) { .monthly-scroll { --visible-months: 5 } }
+    @media (max-width: 350px) { .monthly-scroll { --visible-months: 4 } }
     select { font: inherit; font-weight: 600; color: #173c3d; background: #f1f6f3; border: 1px solid #bdd0ca; border-radius: 6px; padding: 5px 6px; cursor: pointer }
     footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; padding: 12px 2px 0; font-size: 13px; color: var(--muted) }
     a { color: var(--accent); text-underline-offset: .18em }
@@ -193,6 +236,9 @@
       .mast { gap: 9px; margin: 0 3px 12px; padding-bottom: 12px }
       h1 { font-size: clamp(21px, 6.6vw, 29px) }
       .section-head, .plot-card { padding: 13px 10px }
+      .monthly-card .section-head { padding: 12px 10px; gap: 10px }
+      .monthly-key { gap: 2px 9px; font-size: 12px }
+      .monthly-scale { width: 100% }
       .eyebrow, .coverage { font-size: 12px }
       .period-picker { gap: 5px }
       .period-picker select { font-size: 16px; padding-inline: 3px }
@@ -334,6 +380,36 @@
         </table>
       </aside>
     </div>
+    <section class="card monthly-card" id="monthly" aria-labelledby="monthly-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="monthly-heading">Средняя температура по месяцам, °C</h2>
+          <p class="monthly-key" id="monthly-key">
+            <span class="cold">Холоднее</span>
+            <span class="near-normal">В норме (±0,5 °C)</span>
+            <span class="warm">Теплее</span>
+          </p>
+        </div>
+        <div class="monthly-scale">
+          <div><span>≤ −8°</span><span>Отклонение от нормы</span><span>≥ +8°</span></div>
+        </div>
+      </div>
+      <p class="compare-status" id="monthly-status" role="status">
+        <span>Загружаем среднемесячные температуры…</span>
+        <button type="button" id="monthly-retry" hidden>Повторить</button>
+      </p>
+      <div class="monthly-scroll" id="monthly-scroll" tabindex="0" role="region" aria-labelledby="monthly-heading" hidden>
+        <table class="monthly-table" aria-describedby="monthly-key">
+          <caption class="sr">Средняя температура воздуха в Туле по месяцам с 1987 года, °C</caption>
+          <thead><tr id="monthly-labels"><th scope="col">Год</th></tr></thead>
+          <tbody id="monthly-rows"></tbody>
+        </table>
+      </div>
+      <div class="monthly-foot" id="monthly-foot" hidden>
+        <span id="monthly-through"></span>
+        <a href="https://www.pogodaiklimat.ru/history/27719.htm">Летопись погоды в Туле</a>
+      </div>
+    </section>
     <footer>
       <span>Метеорологические сутки в Туле начинаются в 21:00 МСК.</span>
       <span>Источник данных — <a id="source" href="https://www.pogodaiklimat.ru/monitor.php?id=27719">Погода и климат</a></span>
@@ -459,6 +535,7 @@
     let archive;
     let archiveRequest;
     let archiveFailed = false;
+    let monthlyYears;
     let comparisonDays = [];
     let normalDays = [];
 
@@ -468,6 +545,14 @@
       const name = monthName.format(new Date(Date.UTC(2000, month - 1, 1)));
       const label = name[0].toLocaleUpperCase('ru') + name.slice(1);
       for (const select of [monthSelect, recordMonth]) select.add(new Option(label, String(month).padStart(2, '0')));
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.abbr = label.slice(0, 3);
+      th.setAttribute('aria-label', label);
+      const full = document.createElement('span');
+      full.textContent = label;
+      th.append(full);
+      byId('monthly-labels').append(th);
     }
 
     function currentMonth() {
@@ -520,30 +605,36 @@
       if (value === 'trace') return 'следы';
       return Number.isFinite(value) ? shortNumber.format(value) + ' мм' : '—';
     }
+    function average(days, key) {
+      const values = days.map(day => day[key]).filter(Number.isFinite);
+      if (!values.length) return null;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+    function monthlyMean(report) {
+      const observed = average(report?.days ?? [], 'mean');
+      return observed == null ? null : report.summary?.tempMean ?? observed;
+    }
+    function colorTemperature(element, mean, normal) {
+      element.classList.remove('warm', 'cold', 'near-normal');
+      if (!Number.isFinite(mean) || !Number.isFinite(normal)) return null;
+      // Compare in tenths so both ±0.5 °C boundaries stay inside the normal range.
+      const delta = Math.round(mean * 10) - Math.round(normal * 10);
+      element.classList.add(delta > 5 ? 'warm' : delta < -5 ? 'cold' : 'near-normal');
+      return delta / 10;
+    }
     function showSummary(latest, normal, coverage) {
       const report = data.summary ?? {};
       const observed = key => data.days.map(day => day[key]).filter(Number.isFinite);
-      function average(key) {
-        const values = observed(key);
-        if (!values.length) return null;
-        return values.reduce((sum, value) => sum + value, 0) / values.length;
-      }
       const label = monthFormat.format(dateOf(0));
       byId('summary-period').textContent = latest < 0 ? label[0].toLocaleUpperCase('ru') + label.slice(1) + ' · ' + coverage :
         'По ' + fullDate.format(dateOf(latest));
-      const observedMean = average('mean');
-      const mean = observedMean == null ? null : report.tempMean ?? observedMean;
+      const mean = monthlyMean(data);
       const monthNormal = report.tempNormal ?? normal.tempNormal;
       const meanValue = byId('summary-mean');
       meanValue.textContent = temperature(mean);
-      meanValue.classList.remove('warm', 'cold', 'near-normal');
-      if (Number.isFinite(mean) && Number.isFinite(monthNormal)) {
-        // Compare in tenths so both ±0.5 °C boundaries stay inside the normal range.
-        const deltaTenths = Math.round(mean * 10) - Math.round(monthNormal * 10);
-        meanValue.classList.add(deltaTenths > 5 ? 'warm' : deltaTenths < -5 ? 'cold' : 'near-normal');
-      }
+      colorTemperature(meanValue, mean, monthNormal);
       byId('summary-normal').textContent = temperature(monthNormal);
-      const anomaly = observedMean == null ? null : report.tempAnomaly ?? average('anomaly');
+      const anomaly = mean == null ? null : report.tempAnomaly ?? average(data.days, 'anomaly');
       byId('summary-anomaly').textContent = temperature(anomaly);
       byId('summary-anomaly').className = anomaly > 0 ? 'warm' : anomaly < 0 ? 'cold' : '';
       for (const [key, extreme] of [['min', Math.min], ['max', Math.max]]) {
@@ -738,6 +829,7 @@
       }
       archiveRequest = null;
       display(data.month);
+      renderMonthly();
     }
     function retryArchive() {
       if (archiveFailed || !archive) return loadArchive();
@@ -745,6 +837,86 @@
         if (archive.history.get(year)?.failed) archive.history.delete(year);
       }
       display(data.month);
+    }
+    function renderMonthly() {
+      if (!monthlyYears) return;
+      const currentYear = Number(liveMonth.slice(0, 4));
+      const currentMean = monthlyMean(currentReport);
+      const currentNormal = currentReport?.summary?.tempNormal ?? DAILY_NORMALS[liveMonth.slice(5)].tempNormal;
+      const lastDay = currentReport?.days.findLastIndex(row => Number.isFinite(row.mean)) ?? -1;
+      const partial = lastDay >= 0 && lastDay + 1 < daysInMonth(liveMonth);
+      const through = partial ? 'По ' + fullDate.format(new Date(Date.UTC(currentYear, Number(liveMonth.slice(5)) - 1, lastDay + 1))) : '';
+      const body = document.createDocumentFragment();
+      for (let year = 1987; year <= currentYear; year++) {
+        const tr = document.createElement('tr');
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        heading.textContent = year;
+        tr.append(heading);
+        for (const {value: month, text: name} of monthSelect.options) {
+          const period = year + '-' + month;
+          const cell = tr.insertCell();
+          if (period > liveMonth) continue;
+          // Use recent summaries immediately on month rollover, even with a cached matrix.
+          const recent = archive?.summaries?.[period];
+          const pair = monthlyYears[year]?.[Number(month) - 1];
+          const mean = period === liveMonth ? currentMean : recent?.tempMean ?? pair?.[0];
+          const normal = period === liveMonth ? currentNormal : recent?.tempNormal ?? pair?.[1];
+          if (!Number.isFinite(mean)) {
+            cell.className = 'missing';
+            cell.textContent = '—';
+            cell.setAttribute('aria-label', 'Нет наблюдений');
+            continue;
+          }
+          cell.textContent = valueText(mean);
+          const delta = colorTemperature(cell, mean, normal);
+          const details = [name + ' ' + year, 'Средняя ' + temperature(mean)];
+          if (delta != null) {
+            const end = delta < 0 ? 'var(--cold-end)' : 'var(--warm-end)';
+            const percent = Math.min(1, Math.abs(delta) / 8) * 100;
+            if (percent) cell.style.backgroundColor = 'color-mix(in srgb, ' + end + ' ' + percent + '%, white)';
+            details.push('Норма ' + temperature(normal), 'Отклонение ' + temperature(delta));
+          }
+          if (period === liveMonth && partial) {
+            const mark = document.createElement('sup');
+            mark.textContent = '*';
+            cell.append(mark);
+            details.push(through);
+          }
+          cell.title = details.join('\n');
+          cell.setAttribute('aria-label', details.join('. '));
+        }
+        body.append(tr);
+      }
+      byId('monthly-rows').replaceChildren(body);
+      byId('monthly-through').textContent = through ? '* ' + through : '';
+    }
+    async function loadMonthly() {
+      const status = byId('monthly-status');
+      const retry = byId('monthly-retry');
+      retry.hidden = true;
+      status.firstElementChild.textContent = 'Загружаем среднемесячные температуры…';
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(new URL('monthly.json', archiveURL), {
+          cache: 'no-cache', priority: 'low', credentials: 'omit', signal: controller.signal
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const file = await response.json();
+        if (file.station !== '27719' || file.fields?.join() !== 'tempMean,tempNormal' ||
+            !file.years || !Object.keys(file.years).length || !Object.values(file.years).every(row => Array.isArray(row) && row.length === 12 &&
+              row.every(pair => pair == null || (Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite))))) {
+          throw new Error('Unexpected monthly temperatures');
+        }
+        monthlyYears = file.years;
+        renderMonthly();
+        status.hidden = true;
+        byId('monthly-scroll').hidden = byId('monthly-foot').hidden = false;
+      } catch {
+        status.firstElementChild.textContent = 'Не удалось загрузить среднемесячные температуры.';
+        retry.hidden = false;
+      } finally { clearTimeout(timer); }
     }
     function updateDay() {
       const current = data.days[selected];
@@ -1057,8 +1229,16 @@
         currentNotice = currentReport ? 'Свежие данные недоступны. Показана сохранённая копия.' : 'Получить данные за текущий месяц пока не удалось.';
       } finally { clearTimeout(timer); }
       display(data.month);
+      renderMonthly();
     }
     refresh();
+    byId('monthly-retry').addEventListener('click', loadMonthly);
+    const monthlyObserver = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      monthlyObserver.disconnect();
+      loadMonthly();
+    });
+    monthlyObserver.observe(byId('monthly'));
     new ResizeObserver(drawChart).observe(chart);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && (liveMonth !== currentMonth() || Date.now() - lastAttempt >= 6 * 3600000)) refresh();
