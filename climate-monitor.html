@@ -180,7 +180,8 @@
     }
     .monthly-table { table-layout: fixed; border-top: 1px solid var(--line) }
     .monthly-table :is(th, td) { text-align: center; padding: 2px 4px; border-right: 1px solid #e8eeeb }
-    .monthly-table tr > :last-child { border-right: none }
+    .monthly-table tr > :last-child { border-left: 2px solid #a6bcb5; border-right: none }
+    .monthly-table thead th:last-child { background: #e4efea; color: var(--accent) }
     .monthly-table th { background: #f2f6f4; font-weight: 650; color: #365558; font-size: 13px }
     .monthly-table thead th { padding-block: 7px; z-index: 2 }
     .monthly-table tr > :first-child { position: sticky; left: 0; width: 66px; border-right-color: var(--line) }
@@ -194,15 +195,15 @@
     .monthly-foot:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; padding: 9px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line) }
     .monthly-card .compare-status { padding: 8px 18px 16px }
     .monthly-card:target .compare-status:not([hidden]) { min-height: calc(100vh - 120px) }
-    @media (max-width: 1030px) {
-      .monthly-scroll { overflow: auto; max-height: 80vh; --visible-months: 12 }
-      .monthly-table { width: calc(56px + (100% - 56px) * 12 / var(--visible-months)) }
+    @media (max-width: 1100px) {
+      .monthly-scroll { overflow: auto; max-height: 80vh; --visible-months: 13 }
+      .monthly-table { width: calc(56px + (100% - 56px) * 13 / var(--visible-months)) }
       .monthly-table tr > :first-child { width: 56px }
       .monthly-table thead th { font-size: 12px }
       .monthly-table thead span { display: none }
       .monthly-table thead th[abbr]::after { content: attr(abbr) }
     }
-    @media (max-width: 760px) { .monthly-scroll { --visible-months: 9 } }
+    @media (max-width: 820px) { .monthly-scroll { --visible-months: 9 } }
     @media (max-width: 630px) { .monthly-scroll { --visible-months: 7 } }
     @media (max-width: 465px) { .monthly-scroll { --visible-months: 5 } }
     @media (max-width: 350px) { .monthly-scroll { --visible-months: 4 } }
@@ -383,7 +384,7 @@
     <section class="card monthly-card" id="monthly" aria-labelledby="monthly-heading">
       <div class="section-head">
         <div>
-          <h2 id="monthly-heading">Средняя температура по месяцам, °C</h2>
+          <h2 id="monthly-heading">Средняя температура по месяцам и годам, °C</h2>
           <p class="monthly-key" id="monthly-key">
             <span class="cold">Холоднее</span>
             <span class="near-normal">В норме (±0,5 °C)</span>
@@ -400,8 +401,11 @@
       </p>
       <div class="monthly-scroll" id="monthly-scroll" tabindex="0" role="region" aria-labelledby="monthly-heading" hidden>
         <table class="monthly-table" aria-describedby="monthly-key">
-          <caption class="sr">Средняя температура воздуха в Туле по месяцам с 1987 года, °C</caption>
-          <thead><tr id="monthly-labels"><th scope="col">Год</th></tr></thead>
+          <caption class="sr">Средняя температура воздуха в Туле по месяцам и годам с 1987 года, °C</caption>
+          <thead><tr id="monthly-labels">
+            <th scope="col">Год</th>
+            <th scope="col" id="annual-label" title="Среднее за 12 месяцев">За год</th>
+          </tr></thead>
           <tbody id="monthly-rows"></tbody>
         </table>
       </div>
@@ -552,7 +556,7 @@
       const full = document.createElement('span');
       full.textContent = label;
       th.append(full);
-      byId('monthly-labels').append(th);
+      byId('annual-label').before(th);
     }
 
     function currentMonth() {
@@ -838,6 +842,37 @@
       }
       display(data.month);
     }
+    function annualMean(values) {
+      if (values.length !== 12 || !values.every(Number.isFinite)) return null;
+      // The station gives each month equal weight. Sum tenths to round values like 7.05 correctly.
+      const tenths = values.reduce((sum, value) => sum + Math.round(value * 10), 0);
+      return Math.sign(tenths) * Math.round(Math.abs(tenths) / 12) / 10;
+    }
+    function fillTemperatureCell(cell, label, mean, normal, through) {
+      if (!Number.isFinite(mean)) {
+        cell.className = 'missing';
+        cell.textContent = '—';
+        cell.setAttribute('aria-label', 'Нет данных за весь период');
+        return;
+      }
+      cell.textContent = valueText(mean);
+      const delta = colorTemperature(cell, mean, normal);
+      const details = [label, 'Средняя ' + temperature(mean)];
+      if (delta != null) {
+        const end = delta < 0 ? 'var(--cold-end)' : 'var(--warm-end)';
+        const percent = Math.min(1, Math.abs(delta) / 8) * 100;
+        if (percent) cell.style.backgroundColor = 'color-mix(in srgb, ' + end + ' ' + percent + '%, white)';
+        details.push('Норма ' + temperature(normal), 'Отклонение ' + temperature(delta));
+      }
+      if (through) {
+        const mark = document.createElement('sup');
+        mark.textContent = '*';
+        cell.append(mark);
+        details.push(through);
+      }
+      cell.title = details.join('\n');
+      cell.setAttribute('aria-label', details.join('. '));
+    }
     function renderMonthly() {
       if (!monthlyYears) return;
       const currentYear = Number(liveMonth.slice(0, 4));
@@ -845,7 +880,8 @@
       const currentNormal = currentReport?.summary?.tempNormal ?? DAILY_NORMALS[liveMonth.slice(5)].tempNormal;
       const lastDay = currentReport?.days.findLastIndex(row => Number.isFinite(row.mean)) ?? -1;
       const partial = lastDay >= 0 && lastDay + 1 < daysInMonth(liveMonth);
-      const through = partial ? 'По ' + fullDate.format(new Date(Date.UTC(currentYear, Number(liveMonth.slice(5)) - 1, lastDay + 1))) : '';
+      const lastDate = new Date(Date.UTC(currentYear, Number(liveMonth.slice(5)) - 1, lastDay + 1));
+      const through = partial ? 'Предварительные данные по ' + fullDate.format(lastDate) : '';
       const body = document.createDocumentFragment();
       for (let year = 1987; year <= currentYear; year++) {
         const tr = document.createElement('tr');
@@ -853,6 +889,7 @@
         heading.scope = 'row';
         heading.textContent = year;
         tr.append(heading);
+        const means = [], normals = [];
         for (const {value: month, text: name} of monthSelect.options) {
           const period = year + '-' + month;
           const cell = tr.insertCell();
@@ -862,30 +899,12 @@
           const pair = monthlyYears[year]?.[Number(month) - 1];
           const mean = period === liveMonth ? currentMean : recent?.tempMean ?? pair?.[0];
           const normal = period === liveMonth ? currentNormal : recent?.tempNormal ?? pair?.[1];
-          if (!Number.isFinite(mean)) {
-            cell.className = 'missing';
-            cell.textContent = '—';
-            cell.setAttribute('aria-label', 'Нет наблюдений');
-            continue;
-          }
-          cell.textContent = valueText(mean);
-          const delta = colorTemperature(cell, mean, normal);
-          const details = [name + ' ' + year, 'Средняя ' + temperature(mean)];
-          if (delta != null) {
-            const end = delta < 0 ? 'var(--cold-end)' : 'var(--warm-end)';
-            const percent = Math.min(1, Math.abs(delta) / 8) * 100;
-            if (percent) cell.style.backgroundColor = 'color-mix(in srgb, ' + end + ' ' + percent + '%, white)';
-            details.push('Норма ' + temperature(normal), 'Отклонение ' + temperature(delta));
-          }
-          if (period === liveMonth && partial) {
-            const mark = document.createElement('sup');
-            mark.textContent = '*';
-            cell.append(mark);
-            details.push(through);
-          }
-          cell.title = details.join('\n');
-          cell.setAttribute('aria-label', details.join('. '));
+          means.push(mean);
+          normals.push(normal);
+          fillTemperatureCell(cell, name + ' ' + year, mean, normal, period === liveMonth ? through : '');
         }
+        fillTemperatureCell(tr.insertCell(), year + ' год', annualMean(means), annualMean(normals),
+          year === currentYear ? through : '');
         body.append(tr);
       }
       byId('monthly-rows').replaceChildren(body);
